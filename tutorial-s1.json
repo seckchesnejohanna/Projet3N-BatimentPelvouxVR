@@ -36,7 +36,7 @@
     "step3": "La sphère passe au vert : un clic suffit pour interagir avec un objet. Atelier suivant !",
     "board": "Bravo, vous avez ouvert un panneau.\n\nPartout dans le bâtiment, les panneaux, les affiches et les écrans contiennent des informations utiles. Lisez-les, puis cliquez sur « Fermer ».\n\nTant qu'un panneau est ouvert, seuls ses boutons répondent au clic.",
     "videoWait": "Lancez d'abord la vidéo en cliquant sur l'écran (clic de nouveau pour la mettre en pause).",
-    "help": "Dernier point : en cas de problème (porte bloquée, vidéo qui ne démarre pas, question…), cliquez sur le bouton orange « Aide » en bas à gauche de l'écran. En casque, le bouton « Aide » se trouve sur votre manette gauche.\n\nVotre message arrive directement au professeur.",
+    "help": "En cas de problème (porte bloquée, vidéo qui ne démarre pas, question…), cliquez sur le bouton « Aide ». En casque, le bouton « Aide » se trouve sur votre manette gauche.\n\nVotre message arrive directement au professeur. Vous recevrez sa réponse affichée dans votre session.",
     "qcmIntro": "Les 6 ateliers sont terminés. Place au QCM d'entrée : 3 questions sur les manipulations, 3 bonnes réponses nécessaires.",
     "qcmPass": "Bravo, tutoriel validé ! Vous allez maintenant entrer dans le bâtiment Pelvoux.",
     "qcmFail": "Il reste des points à revoir. Relisez les corrections ci-dessous puis réessayez : les questions sont les mêmes, l'ordre des réponses change.",
@@ -47,7 +47,7 @@
     "questions": [
       {
         "q": "Sur ordinateur, comment se déplace-t-on dans le bâtiment ?",
-        "options": ["Avec les touches Z, Q, S, D (ou les flèches)", "Avec la molette de la souris uniquement", "En tapant l'adresse de la salle au clavier"],
+        "options": ["Avec les touches Z, Q, S, D (ou les flèches)", "En double cliquant avec la souris devant soi", "En tapant l'adresse de la salle au clavier"],
         "answer": 0
       },
       {

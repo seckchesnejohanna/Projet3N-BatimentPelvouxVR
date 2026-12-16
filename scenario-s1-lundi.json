@@ -14,8 +14,9 @@
     "title": "Message de l'UFR ST",
     "lines": [
       "Bienvenue au bâtiment Pelvoux et à toute l'équipe pédagogique de l'UFR ST !",
+      "La séance du jour est terminée !",
       "Pour bien démarrer l'année, un module d'intégration, le « cours 0 », vous aidera à comprendre le fonctionnement de l'université et à vous repérer.",
-      "Il débutera très bientôt : suivez les indications qui vous seront données à votre prochaine connexion. D'ici là, continuez à découvrir le bâtiment."
+      "Il débutera très bientôt : suivez les indications qui vous seront données par mail. D'ici là, continuez à découvrir le bâtiment."
     ]
   },
   "chain": [["missionDone", "done"], ["welcomeSeen", "after"], ["screenOn", "screen"], ["tutoDone", "explore"]],
@@ -25,8 +26,7 @@
       "pos": [-1.58, -0.5, -20.47], "rotY": 0, "height": 0.004, "color": "#8a2f3a", "name": "Secrétaire",
       "lines": [
         "Secrétariat pédagogique, bonjour !",
-        "Bienvenue au bâtiment Pelvoux. Prenez le temps de faire le tour des halls.",
-        "Repassez me voir un peu plus tard : je pourrai vous aider à consulter votre emploi du temps."
+        "Bienvenue au bâtiment Pelvoux. Prenez le temps de faire le tour des halls."
       ]
     },
     {
@@ -55,10 +55,10 @@
     },
     {
       "room": "hall-b", "label": "lecture debout", "model": "/assets/pnj-lecture.glb",
-      "pos": [6.5, 0, -5.18], "rotY": 20, "height": 1.7, "color": "#7a4a8a", "name": "Étudiante concentrée",
+      "pos": [-3, 0, -10.18], "rotY": 10, "height": 1.7, "color": "#7a4a8a", "name": "Étudiante concentrée",
       "lines": [
         "Chut… je relis mes fiches de rentrée.",
-        "Si tu cherches la cafétéria, elle est de l'autre côté du grand hall, à l'est."
+        "Si tu cherches le secrétariat, c'est la porte derrière moi ou la suivante quand tu continue le couloir à gauche."
       ]
     }
   ],

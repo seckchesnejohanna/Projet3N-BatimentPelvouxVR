@@ -26,7 +26,7 @@ qu'en HTTPS (ou sur `localhost`). Pour tester avec un Quest, exposez le serveur 
 | `app.js` | Construit la salle demandée, avatars, voix, portes, menu |
 | `scenario-s2.json` | Journée semaine 2 : QR code, PNJ L3 dans le hall A, bureaux des professeurs |
 | `scenario-s1-mardi.json` | Jour 2 semaine 1 : Cours 0, PNJ secretariat, vidéo tutoriel hyperplanning, PNJ expliquant la numérotation des salles |
-| `scenario-s1-lundi.json` | Jour 1 semaine 1 : Tutoriel + Exploration du batiment (3min), écran d'affichage |
+| `scenario-s1-lundi.json` | Jour 1 semaine 1 : Tutoriel + Exploration du batiment (3min), écran d'information |
 | `tutoriel-s1.json` | Tutoriel avec le jour 1 : Déplacement, Camera, clic d'objets, panneaux et PNJ, visionnage de vidéo, QCM basique |
 | `qr-codes.json` | Jetons des QR codes (secrets, jamais servis au client) et ce qu'ils débloquent |
 | `qr.html` | Petit générateur de QR code à imprimer |
@@ -59,7 +59,34 @@ qu'en HTTPS (ou sur `localhost`). Pour tester avec un Quest, exposez le serveur 
 5. Les versions des paquets (`open-easyrtc`, `networked-aframe`) sont à vérifier lors
    du premier `npm install`.
 
-## Semaine 2 : QR code (`?day=2`)
+## Semaine 1 : Batiment seulement virtuel
+
+**Lundi** (`week=1&day=lundi` (Salle tutoriel)) 
+- Lancement du tutoriel avec 6 étapes dans une salle simple : Pour les déplacements, la camera, le clic d'objets, de panneaux et de PNJ (dialogues), un visionnage de vidéo pour la demande d'aide.
+- Un QCM obligatoire est lancé au clic de la porte pour sortir (3 questions)
+- Téléportation dans le hall d'entrée du hall B : Phase d'exploration du batiment d'une duration de 3 minutes, toutes les salles cliquables sont fermées
+- A la fin de ce timer, une annonce est donnée : l'écran d'information vient de s'allumer
+- Fin de session : Clic sur l'écran d'information -> Information sur le cours 0 pour la prochaine session et cloture des missions du jour
+
+
+**Mardi**
+- Lien du mail aux étudiants : `week=1&day=mardi` (Hall B).
+- Avant le scan : la porte « Bureaux des professeurs » (nord-ouest du Hall A) est verrouillée
+  (`gate: qrOk`), AX12 et la salle informatique sont fermées (`lockedRooms`).
+- QR code imprimé = `<adresse publique>/qr/combe-s2-k7q3x9` (jeton dans `qr-codes.json`,
+  affiché au démarrage de `npm start`). Le serveur redirige vers le Hall A et valide le jeton.
+- Après le scan : la porte se débloque et le PNJ L3 apparaît dans le Hall A. Il envoie les
+  étudiants voir M. Combe : 4 portes d'enseignants, une seule est la bonne.
+- Test sans imprimer : bouton « Simuler le scan du QR code » dans le menu, ou ouvrir
+  `/qr/combe-s2-k7q3x9` directement.
+- Limite : la progression reste locale au navigateur (comme en semaine 1) ; le jeton est
+  vérifié côté serveur mais le déblocage est mémorisé côté client.
+
+**Mercredi**
+- Lien du mail aux étudiants : `week=1&day=mercredi` (Hall B).
+
+
+## Semaine 2 : Batiement virtuel et lien au réel avec QR code (`?day=2`)
 
 - Lien du mail aux étudiants : `/?day=2` (Hall A). Progression séparée de la semaine 1.
 - Avant le scan : la porte « Bureaux des professeurs » (nord-ouest du Hall A) est verrouillée

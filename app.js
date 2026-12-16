@@ -682,7 +682,7 @@
     let s = "";
     HB.COLUMNS.forEach(([px, py]) => { s += column(X(px), Z(py)); });
     for (let i = 0; i < 10; i++) s += locker(X(366 + i * 6.4), Z(716) + 0.35, 0, i % 2 ? "#5e7aa3" : "#4a6a96");
-    
+
     // enseigne suspendue au-dessus de l'arrivée
     s += G(X(320), 0, Z(432), 0,
       B(0, 3.3, 0, 4.2, 0.6, 0.06, "#1d3b63") + B(-1.8, 5.5, 0, 0.03, 4.2, 0.03, "#888") + B(1.8, 5.5, 0, 0.03, 4.2, 0.03, "#888") +
