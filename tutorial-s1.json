@@ -1,0 +1,65 @@
+{
+  "room": "tutoriel",
+  "video": "/assets/tuto-video.mp4",
+  "steps": [
+    { "obj": "Tutoriel, atelier 1 sur 6 : déplacez-vous jusqu'au cercle lumineux au sol (touches Z Q S D ou flèches ; stick gauche en casque)." },
+    { "obj": "Tutoriel, atelier 2 sur 6 : tournez-vous (clic gauche maintenu + souris ; tête en casque) et regardez le panneau orange sur le mur de droite." },
+    { "obj": "Tutoriel, atelier 3 sur 6 : cliquez sur la sphère posée sur le socle." },
+    { "obj": "Tutoriel, atelier 4 sur 6 : cliquez sur le panneau d'information du mur du fond, lisez-le puis fermez-le." },
+    { "obj": "Tutoriel, atelier 5 sur 6 : cliquez sur le guide (à droite) et écoutez-le jusqu'au bout." },
+    { "obj": "Tutoriel, atelier 6 sur 6 : cliquez sur l'écran du mur du bas pour lancer la vidéo, puis repérez le bouton « Aide »." }
+  ],
+  "qcmObj": "Tutoriel terminé : répondez au QCM d'entrée (3 questions, 3 bonnes réponses nécessaires).",
+  "labels": [
+    "1 · Se déplacer", "2 · Regarder autour de soi", "3 · Cliquer sur un objet", "4 · Ouvrir un panneau", "5 · Parler à un personnage", "6 · Vidéo et bouton Aide"
+  ],
+  "guide": {
+    "room": "tutoriel",
+    "tutoStep": 5,
+    "label": "guide tutoriel",
+    "model": "/assets/pnj.glb",
+    "pos": [6.5, -0.5, -3.5],
+    "rotY": -45,
+    "height": 0.011,
+    "color": "#2f6f4f",
+    "name": "Guide du tutoriel",
+    "lines": [
+      "Bonjour ! Je suis votre guide pour ce tutoriel.",
+      "Dans le bâtiment, vous croiserez d'autres étudiants. Cliquez sur eux pour discuter, puis sur « Suivant » pour faire défiler la conversation.",
+      "Dernier atelier : une vidéo vous attend sur l'écran du mur du bas. Bon courage !"
+    ]
+  },
+  "messages": {
+    "order": "Un peu de patience : faites les ateliers dans l'ordre. Vous en êtes à l'atelier {n} sur 6.",
+    "step1": "Bien joué, vous savez vous déplacer. Atelier suivant !",
+    "step2": "Bravo, vous avez repéré le panneau. Atelier suivant !",
+    "step3": "La sphère passe au vert : un clic suffit pour interagir avec un objet. Atelier suivant !",
+    "board": "Bravo, vous avez ouvert un panneau.\n\nPartout dans le bâtiment, les panneaux, les affiches et les écrans contiennent des informations utiles. Lisez-les, puis cliquez sur « Fermer ».\n\nTant qu'un panneau est ouvert, seuls ses boutons répondent au clic.",
+    "videoWait": "Lancez d'abord la vidéo en cliquant sur l'écran (clic de nouveau pour la mettre en pause).",
+    "help": "Dernier point : en cas de problème (porte bloquée, vidéo qui ne démarre pas, question…), cliquez sur le bouton orange « Aide » en bas à gauche de l'écran. En casque, le bouton « Aide » se trouve sur votre manette gauche.\n\nVotre message arrive directement au professeur.",
+    "qcmIntro": "Les 6 ateliers sont terminés. Place au QCM d'entrée : 3 questions sur les manipulations, 3 bonnes réponses nécessaires.",
+    "qcmPass": "Bravo, tutoriel validé ! Vous allez maintenant entrer dans le bâtiment Pelvoux.",
+    "qcmFail": "Il reste des points à revoir. Relisez les corrections ci-dessous puis réessayez : les questions sont les mêmes, l'ordre des réponses change.",
+    "needTuto": "Cette porte s'ouvrira quand vous aurez terminé les 6 ateliers et réussi le QCM d'entrée."
+  },
+  "qcm": {
+    "passMark": 3,
+    "questions": [
+      {
+        "q": "Sur ordinateur, comment se déplace-t-on dans le bâtiment ?",
+        "options": ["Avec les touches Z, Q, S, D (ou les flèches)", "Avec la molette de la souris uniquement", "En tapant l'adresse de la salle au clavier"],
+        "answer": 0
+      },
+      {
+        "q": "Comment ouvre-t-on une porte, un panneau ou une conversation avec un personnage ?",
+        "options": ["En cliquant dessus (gâchette de la manette droite en casque)", "En criant dans le micro", "En attendant devant pendant 10 secondes"],
+        "answer": 0
+      },
+      {
+        "q": "Une porte reste bloquée et vous ne comprenez pas pourquoi. Que faites-vous ?",
+        "options": ["Je ferme l'onglet et j'abandonne", "Je clique sur le bouton « Aide » pour prévenir le professeur", "Je recharge la page jusqu'à ce que ça marche"],
+        "answer": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "title": "Semaine 1 - Lundi : découverte de l'environnement",
+  "startRoom": "hall-b",
+  "tutorial": "/tutorial-s1.json",
+  "initialState": { "videoDone": true },
+  "lockedRooms": ["ax12", "salle-info", "bx30"],
+  "screen": {
+    "room": "hall-b",
+    "pos": [-3.9, 2.0, 25.98],
+    "rot": 90,
+    "afterSec": 180,
+    "endAfterSec": 180,
+    "banner": "📩 Nouveau message : un écran vient de s'allumer dans le hall B, près de l'entrée du bâtiment.",
+    "title": "Message de l'UFR ST",
+    "lines": [
+      "Bienvenue au bâtiment Pelvoux et à toute l'équipe pédagogique de l'UFR ST !",
+      "Pour bien démarrer l'année, un module d'intégration, le « cours 0 », vous aidera à comprendre le fonctionnement de l'université et à vous repérer.",
+      "Il débutera très bientôt : suivez les indications qui vous seront données à votre prochaine connexion. D'ici là, continuez à découvrir le bâtiment."
+    ]
+  },
+  "chain": [["missionDone", "done"], ["welcomeSeen", "after"], ["screenOn", "screen"], ["tutoDone", "explore"]],
+  "ambient": [
+    {
+      "room": "hall-b", "label": "secretaire", "model": "/assets/pnj-secretaire.glb",
+      "pos": [-1.58, -0.5, -20.47], "rotY": 0, "height": 0.004, "color": "#8a2f3a", "name": "Secrétaire",
+      "lines": [
+        "Secrétariat pédagogique, bonjour !",
+        "Bienvenue au bâtiment Pelvoux. Prenez le temps de faire le tour des halls.",
+        "Repassez me voir un peu plus tard : je pourrai vous aider à consulter votre emploi du temps."
+      ]
+    },
+    {
+      "room": "hall-a", "label": "discussion 1", "model": "/assets/pnj-discussion-1.glb",
+      "pos": [-5.78, 0, 6.75], "rotY": 90, "height": 1.75, "color": "#2f6f4f", "name": "Camille",
+      "lines": [
+        "Tu as trouvé ton chemin ? Moi je me perds encore entre les halls.",
+        "Heureusement qu'il y a des plaques au-dessus des portes."
+      ]
+    },
+    {
+      "room": "hall-a", "label": "discussion 2", "model": "/assets/pnj-discussion-2.glb",
+      "pos": [-4.7, 0, 6.75], "rotY": -90, "height": 1.7, "color": "#c9822b", "name": "Maxime",
+      "lines": [
+        "Moi, je trouve que le bâtiment est plus grand que prévu !",
+        "Ne reste pas planté là : explore, c'est le meilleur moyen de t'y retrouver."
+      ]
+    },
+    {
+      "room": "hall-b", "label": "telephone", "model": "/assets/pnj-telephone.glb",
+      "pos": [-6.81, 0, 6.41], "rotY": 90, "height": 1.75, "color": "#4a6fa5", "name": "Étudiant au téléphone",
+      "lines": [
+        "Oui… oui, je suis dans le hall B.",
+        "Non, je n'ai pas encore trouvé la cafétéria. Attends, je regarde autour de moi et je te rappelle."
+      ]
+    },
+    {
+      "room": "hall-b", "label": "lecture debout", "model": "/assets/pnj-lecture.glb",
+      "pos": [6.5, 0, -5.18], "rotY": 20, "height": 1.7, "color": "#7a4a8a", "name": "Étudiante concentrée",
+      "lines": [
+        "Chut… je relis mes fiches de rentrée.",
+        "Si tu cherches la cafétéria, elle est de l'autre côté du grand hall, à l'est."
+      ]
+    }
+  ],
+  "messages": {
+    "closedToday": "Cette salle n'est pas ouverte aujourd'hui.",
+    "locked": {
+      "bx30": "Cette porte est verrouillée.\n\nUn panneau est affiché :\n« BX30 · Cours 0 – Module d'intégration. Salle ouverte sur invitation. »",
+      "ax12": "La porte de cette salle est fermée pour le moment.",
+      "salle-info": "La salle informatique est fermée pour le moment."
+    },
+    "needTuto": "Cette porte s'ouvrira quand vous aurez terminé les 6 ateliers et réussi le QCM d'entrée.",
+    "missionEnd": "Votre mission du jour est terminée. Revenez demain pour poursuivre l'enquête."
+  },
+  "objectives": {
+    "start": "Réalisez le tutoriel : 6 ateliers, puis un QCM d'entrée.",
+    "explore": "Explorez librement le bâtiment : halls, couloirs, plaques… Aucun objectif imposé pour le moment.",
+    "screen": "Un nouveau message est affiché sur l'écran du hall B, près de l'entrée du bâtiment. Allez le lire.",
+    "after": "Continuez à découvrir le bâtiment. Certaines portes restent verrouillées…",
+    "done": "Mission du jour terminée. Revenez demain."
+  }
+}

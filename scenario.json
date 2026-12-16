@@ -1,0 +1,167 @@
+{
+  "video": {
+    "src": "/assets/cours-robotique-360.mp4",
+    "title": "Cours de robotique générale (360°)"
+  },
+  "npc": {
+    "name": "Étudiant L3",
+    "model": "/assets/pnj.glb",
+    "height": 0.004,
+    "rotationY": 0,
+    "lines": [
+      "Vous êtes en L1 ? Alors vous pouvez peut-être m'aider.",
+      "Le robot du concours… c'est le mien. Et depuis la finale, il a disparu.",
+      "Officiellement, il ne s'est rien passé. Mais je ne suis pas convaincu.",
+      "Si vous voulez comprendre, commencez par revoir son fonctionnement.\n\nRendez-vous en salle informatique libre, hall B."
+    ]
+  },
+  "ambient": [
+    {
+      "room": "hall-b",
+      "label": "secretaire",
+      "model": "/assets/pnj-secretaire.glb",
+      "pos": [
+        -1.58,
+        -0.7,
+        -20.47
+      ],
+      "rotY": 0,
+      "height": 0.0035,
+      "color": "#8a2f3a",
+      "name": "Secrétaire",
+      "lines": [
+        "Secrétariat pédagogique, bonjour !",
+        "Bienvenue au bâtiment Pelvoux.",
+        "Les salles sont ouvertes, mais pensez à bien suivre le cours avant d'aller plus loin."
+      ]
+    },
+    {
+      "room": "hall-a",
+      "label": "discussion 1",
+      "model": "/assets/pnj-discussion-1.glb",
+      "pos": [
+        -5.78,
+        0,
+        6.75
+      ],
+      "rotY": 90,
+      "height": 1.75,
+      "color": "#2f6f4f",
+      "name": "Camille",
+      "lines": [
+        "Tu as vu le robot du concours ? Il paraît qu'il a disparu juste après la finale…",
+        "Chut, pas si fort. On en reparle plus tard."
+      ]
+    },
+    {
+      "room": "hall-a",
+      "label": "discussion 2",
+      "model": "/assets/pnj-discussion-2.glb",
+      "pos": [
+        -4.7,
+        0,
+        6.75
+      ],
+      "rotY": -90,
+      "height": 1.7,
+      "color": "#c9822b",
+      "name": "Maxime",
+      "lines": [
+        "Moi je pense que c'est juste un problème de logistique.",
+        "Mais bon, ça fait quand même bizarre."
+      ]
+    },
+    {
+      "room": "hall-a",
+      "label": "Test 1",
+      "model": "/assets/pnj-test1.glb",
+      "pos": [
+        -5.78,
+        10,
+        0
+      ],
+      "rotY": 90,
+      "height": 0.014,
+      "color": "#2f6f4f",
+      "name": "Test1",
+      "lines": [
+        "guguguugguug",
+        "hihihihihihiihi"
+      ]
+    },
+    {
+      "room": "hall-b",
+      "label": "telephone",
+      "model": "/assets/pnj-telephone.glb",
+      "pos": [
+        -6.81,
+        0,
+        6.41
+      ],
+      "rotY": 90,
+      "height": 1.75,
+      "color": "#4a6fa5",
+      "name": "Étudiant au téléphone",
+      "lines": [
+        "Oui… oui, je suis au hall B.",
+        "Non, je n'ai pas encore trouvé la salle. Attends, je te rappelle."
+      ]
+    },
+    {
+      "room": "hall-b",
+      "label": "lecture debout",
+      "model": "/assets/pnj-lecture.glb",
+      "pos": [
+        6.5,
+        0,
+        -5.18
+      ],
+      "rotY": 20,
+      "height": 1.7,
+      "color": "#7a4a8a",
+      "name": "Étudiante concentrée",
+      "lines": [
+        "Chut… je révise pour le partiel de robotique.",
+        "Si tu cherches la salle informatique, c'est la porte au fond, à droite."
+      ]
+    },
+    {
+      "room": "ax12",
+      "label": "assis",
+      "model": "/assets/pnj-assis.glb",
+      "pos": [
+        -3.85,
+        0,
+        -1.6
+      ],
+      "rotY": 180,
+      "height": 1.3,
+      "color": "#2a9d8f",
+      "name": "Étudiant assis",
+      "lines": [
+        "Le cours est super intéressant, mais je n'ai pas tout compris.",
+        "Regarde bien la vidéo jusqu'au bout, tu en auras besoin."
+      ]
+    }
+  ],
+  "qcm": {
+    "count": 5,
+    "passMark": 4,
+    "code": "3817"
+  },
+  "messages": {
+    "needVideo": "Regardez d'abord la vidéo du cours sur le tableau, en entier, avant de sortir de la salle.",
+    "videoDone": "Vidéo terminée. Vous pouvez maintenant sortir de la salle.",
+    "qcmIntro": "L'accès à la salle informatique est conditionné par un QCM de 5 questions aléatoires sur le cours de robotique.\n\nIl faut au moins 4 bonnes réponses pour obtenir le code d'accès.",
+    "photo": "Une photographie du robot disparu, tombée par terre.\n\nC'est la première pièce du mystère.",
+    "missionEnd": "Votre mission du jour est terminée. Revenez demain pour poursuivre l'enquête."
+  },
+  "objectives": {
+    "start": "Regardez la vidéo du cours sur le tableau, en entier.",
+    "video": "Parlez à l'étudiant de troisième année.",
+    "npc": "Traversez le hall A jusqu'au hall B, puis à la porte de la salle informatique libre : réussissez le QCM.",
+    "qcm": "Saisissez le code sur la porte de la salle informatique.",
+    "code": "Explorez la salle informatique.",
+    "done": "Mission du jour terminée."
+  }
+}

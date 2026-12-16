@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Générateur de QR code</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 520px; margin: 30px auto; padding: 0 16px; }
+      input { width: 100%; padding: 8px; box-sizing: border-box; margin: 6px 0 12px; }
+      #out { display: inline-block; padding: 12px; background: #fff; border: 1px solid #ccc; }
+      code { background: #eee; padding: 2px 4px; }
+    </style>
+  </head>
+  <body>
+    <h2>QR code à imprimer</h2>
+    <p>Collez l'adresse publique du serveur suivie du chemin affiché au démarrage de <code>npm start</code>
+       (ex. <code>https://mon-serveur.fr/qr/combe-s2-k7q3x9</code>).</p>
+    <input id="url" type="text" placeholder="https://.../qr/..." />
+    <div id="out"></div>
+    <script>
+      const input = document.getElementById("url"), out = document.getElementById("out");
+      let qr = null;
+      function draw() {
+        out.innerHTML = "";
+        if (!input.value.trim()) return;
+        qr = new QRCode(out, { text: input.value.trim(), width: 280, height: 280 });
+      }
+      input.addEventListener("input", draw);
+      const p = new URLSearchParams(location.search).get("url");
+      if (p) { input.value = p; draw(); }
+    </script>
+  </body>
+</html>

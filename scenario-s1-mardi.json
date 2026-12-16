@@ -1,0 +1,110 @@
+{
+  "title": "Semaine 1 - Mardi : découverte du fonctionnement universitaire",
+  "startRoom": "hall-b",
+  "tutorial": "/tutorial-s1.json",
+  "initialState": { "videoDone": true },
+  "lockedRooms": ["ax12", "salle-info"],
+  "intro": {
+    "flag": "msgSeen",
+    "title": "Nouveau message · Module d'intégration",
+    "body": "Bonjour et bienvenue pour cette deuxième journée !\n\nLe module d'intégration (cours 0) commence maintenant. Rendez-vous en salle BX30, dans le hall B : c'est l'amphithéâtre situé à l'ouest de l'atrium. Repérez la plaque « Bx30 · Amphi » et le panneau « AMPHI » sur le mur.",
+    "button": "J'ai compris"
+  },
+  "genially": {
+    "room": "bx30",
+    "url": "https://view.genially.com/69d4d508f324ae5b05c8659d",
+    "code": null,
+    "screenTitle": "COURS 0",
+    "screenSub": "Module d'intégration",
+    "screenCta": "Cliquez pour commencer",
+    "title": "Cours 0 · Module d'intégration",
+    "body": "Ce module interactif propose plusieurs mini-jeux pour découvrir le vocabulaire universitaire (CM, TD, TP), le fonctionnement des semestres et le rôle des services administratifs.\n\n1. Cliquez sur « Ouvrir le module » : il s'ouvre dans un nouvel onglet.\n2. Terminez les mini-jeux.\n3. Revenez ici et cliquez sur « J'ai terminé le module ».\n\nSi rien ne s'ouvre (ou en casque), copiez ce lien dans un navigateur : view.genially.com/69d4d508f324ae5b05c8659d",
+    "done": "Bravo, vous avez terminé le cours 0 !\n\nProchaine étape : rendez-vous au secrétariat pédagogique (hall B, au nord de l'atrium) pour consulter votre emploi du temps."
+  },
+  "hyper": {
+    "room": "hall-b",
+    "src": "/assets/tuto-hyperplanning.mp4",
+    "pos": [0.61, 0, -22.57],
+    "rot": -90,
+    "watched": "Vidéo terminée. Un bouton « Voir mon emploi du temps » apparaît sous l'écran.",
+    "timetableTitle": "Mon emploi du temps · Semaine 1",
+    "timetable": "Mercredi · Robotique générale · salle AX12\nJeudi · Robotique aéronautique · salle AX9\nVendredi · Robotique automobile · salle BX30\n\nRetenez bien ces noms de salles : il faudra les retrouver dans le bâtiment.",
+    "timetableButton": "J'ai compris mon emploi du temps"
+  },
+  "npc": {
+    "name": "Léa (L2)",
+    "model": "/assets/pnj-lecture.glb",
+    "height": 1.7,
+    "rotationY": 20,
+    "room": "hall-b",
+    "trigger": "hyperDone",
+    "autoTalk": true,
+    "pos": [0.12, 0, -15.6],
+    "lines": [
+      "Hep ! Tu sors du secrétariat ? Tu as l'air un peu perdu, mais pas de souci : tout le monde l'est le premier jour.",
+      "Un truc tout simple : chaque salle a un code, et sa première lettre te donne le hall. AX12, c'est le hall A. BX30, c'est le hall B.",
+      "Les halls sont reliés entre eux. Pour aller du hall B au hall A, prends la grande porte du mur ouest du hall B. Dans chaque hall, les plaques au-dessus des portes te donnent le nom des salles.",
+      "Ton premier vrai repérage : trouve la salle AX12, c'est là que tu auras ton premier cours demain. Je te laisse y aller !"
+    ]
+  },
+  "poster": {
+    "room": "hall-a",
+    "target": "ax12",
+    "title": "Affiche · Porte d'AX12",
+    "body": "DÉMONSTRATION ROBOTIQUE\n\nANNULÉE\n\nAucune autre précision n'est donnée sur l'affiche."
+  },
+  "chain": [["missionDone", "done"], ["npcDone", "ax12"], ["hyperDone", "npc"], ["geniallyDone", "secretariat"], ["msgSeen", "bx30"]],
+  "ambient": [
+    {
+      "room": "hall-b", "label": "secretaire", "model": "/assets/pnj-secretaire.glb",
+      "pos": [-1.58, -0.5, -20.47], "rotY": 0, "height": 0.004, "color": "#8a2f3a", "name": "Secrétaire",
+      "lines": [
+        "Secrétariat pédagogique, bonjour !",
+        "Vous venez consulter votre emploi du temps ? Tout se fait sur Hyperplanning.",
+        "Regardez la vidéo sur l'écran, sur le mur de droite en entrant : elle vous montre pas à pas comment faire.",
+        "Quand elle est terminée, un bouton « Voir mon emploi du temps » apparaît sous l'écran."
+      ]
+    },
+    {
+      "room": "hall-a", "label": "discussion 1", "model": "/assets/pnj-discussion-1.glb",
+      "pos": [-5.78, 0, 6.75], "rotY": 90, "height": 1.75, "color": "#2f6f4f", "name": "Camille",
+      "lines": [
+        "Tu as ton emploi du temps ? Moi j'ai peur de me tromper de salle mercredi.",
+        "Regarde bien les plaques au-dessus des portes."
+      ]
+    },
+    {
+      "room": "hall-a", "label": "discussion 2", "model": "/assets/pnj-discussion-2.glb",
+      "pos": [-4.7, 0, 6.75], "rotY": -90, "height": 1.7, "color": "#c9822b", "name": "Maxime",
+      "lines": [
+        "Les grandes portes à l'est du hall A, ce sont celles des amphis.",
+        "Prends le temps de lire les plaques : ça évite bien des erreurs."
+      ]
+    },
+    {
+      "room": "hall-b", "label": "telephone", "model": "/assets/pnj-telephone.glb",
+      "pos": [-6.81, 0, 6.41], "rotY": 90, "height": 1.75, "color": "#4a6fa5", "name": "Étudiant au téléphone",
+      "lines": [
+        "Oui… je viens de finir le cours 0, c'était bien fait.",
+        "Maintenant je file voir mon emploi du temps au secrétariat."
+      ]
+    }
+  ],
+  "messages": {
+    "closedToday": "Cette salle n'est pas ouverte aujourd'hui.",
+    "locked": {
+      "ax12": "La porte d'AX12 est fermée aujourd'hui. Une affiche y est collée : regardez-la de plus près.",
+      "salle-info": "La salle informatique est fermée pour le moment."
+    },
+    "needTuto": "Cette porte s'ouvrira quand vous aurez terminé les 6 ateliers et réussi le QCM d'entrée.",
+    "missionEnd": "Votre mission du jour est terminée. Revenez demain pour poursuivre l'enquête."
+  },
+  "objectives": {
+    "start": "Lisez votre nouveau message.",
+    "bx30": "Rendez-vous en salle BX30 (hall B, à l'ouest de l'atrium) pour suivre le cours 0.",
+    "secretariat": "Allez au secrétariat pédagogique (hall B, au nord) pour consulter votre emploi du temps.",
+    "npc": "Un étudiant vous attend à la sortie du secrétariat : allez lui parler.",
+    "ax12": "Mission : localisez la salle AX12 (hall A) et regardez bien sa porte.",
+    "done": "Mission du jour terminée. Revenez demain."
+  }
+}

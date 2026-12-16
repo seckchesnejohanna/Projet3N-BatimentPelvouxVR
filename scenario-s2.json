@@ -1,0 +1,124 @@
+{
+  "title": "Semaine 2 - Virtuelle / Réelle",
+  "startRoom": "hall-a",
+  "initialState": {
+    "videoDone": true
+  },
+  "lockedRooms": [
+    "ax12",
+    "salle-info"
+  ],
+  "chain": [
+    [
+      "missionDone",
+      "done"
+    ],
+    [
+      "npcDone",
+      "npc"
+    ],
+    [
+      "qrOk",
+      "qr"
+    ]
+  ],
+  "npc": {
+    "name": "Étudiant L3",
+    "model": "/assets/pnj.glb",
+    "height": 1.8,
+    "rotationY": 0,
+    "room": "hall-a",
+    "trigger": "qrOk",
+    "pos": [
+      0.6,
+      0,
+      4.6
+    ],
+    "lines": [
+      "Content de vous revoir. Vous avez trouvé le QR code, bien joué.",
+      "Les indices que vous avez trouvés la dernière fois, il faut en parler à quelqu'un qui connaît le bâtiment.",
+      "Allez voir M. Combe, dans le bureau des professeurs.\n\nAttention : il y a plusieurs enseignants, à vous de trouver la bonne porte."
+    ]
+  },
+  "offices": [
+    {
+      "name": "Pr. Lambert",
+      "x": -5.5,
+      "msg": "Vous frappez à la porte de Pr. Lambert. Personne ne répond.\n\nCe n'est sans doute pas la bonne porte."
+    },
+    {
+      "name": "Mme Roche",
+      "x": -2,
+      "msg": "Vous frappez chez Mme Roche.\n\n« Désolée, je ne sais rien sur un robot disparu. Essayez chez un collègue. »"
+    },
+    {
+      "name": "M. Combe",
+      "x": 2,
+      "combe": true,
+      "lines": [
+        "Ah, c'est vous. Entrez. Alors, vous avez trouvé quelque chose ?",
+        "Une photographie du robot, tombée par terre… Je m'en doutais.",
+        "Entre nous, je pense qu'il se trame quelque chose d'inhabituel dans ce bâtiment. Mais je ne peux pas en dire davantage.",
+        "Si vous voulez avancer, rendez-vous dans la salle informatique du hall C, celle des TP avec les ordinateurs.\n\nPas ici : dans le vrai bâtiment. Vous y poursuivrez vos recherches demain."
+      ]
+    },
+    {
+      "name": "M. Varenne",
+      "x": 5.5,
+      "msg": "Vous frappez chez M. Varenne.\n\n« Je suis en réunion, repassez plus tard ! »"
+    }
+  ],
+  "ambient": [
+    {
+      "room": "hall-b",
+      "label": "secretaire",
+      "model": "/assets/pnj-secretaire.glb",
+      "pos": [
+        -1.58,
+        0,
+        -20.47
+      ],
+      "rotY": 0,
+      "height": 1.2,
+      "color": "#8a2f3a",
+      "name": "Secrétaire",
+      "lines": [
+        "Secrétariat pédagogique, bonjour !",
+        "Vous voulez un QR code ? On aime bien en cacher par-ci par là, n'hésitez pas à explorer dans le vrai bâtiment Pelvoux, vous le trouverez sûrement !"
+      ]
+    },
+    {
+      "room": "bureau-profs",
+      "label": "doctorante",
+      "model": "/assets/pnj-lecture.glb",
+      "pos": [
+        -3.8,
+        0,
+        -0.8
+      ],
+      "rotY": 0,
+      "height": 1.7,
+      "color": "#7a4a8a",
+      "name": "Doctorante",
+      "lines": [
+        "Les plaques à côté des portes indiquent le nom de chaque enseignant.",
+        "Lisez-les bien avant de frapper."
+      ]
+    }
+  ],
+  "messages": {
+    "needQr": "Cette porte est verrouillée.\n\nScannez le QR code dans le vrai bâtiment Pelvoux pour la débloquer.",
+    "closedToday": "Cette salle n'est pas ouverte aujourd'hui.",
+    "qrScanned": "QR code reconnu. L'activité est relancée.\n\nUn étudiant dans le hall à l'air de vous chercher. Allez lui parler.",
+    "qrInvalid": "Ce QR code n'est pas valide.",
+    "combeAgain": "M. Combe vous a déjà répondu. Direction la salle informatique du hall C, dans le vrai bâtiment.",
+    "missionEnd": "Votre mission du jour est terminée. Rendez-vous dans la vraie salle informatique du hall C pour poursuivre l'enquête.",
+    "qrAgain": "Ce QR code est déjà validé. Retrouvez l'étudiant de troisième année dans le hall A."
+  },
+  "objectives": {
+    "start": "Dans le vrai bâtiment Pelvoux, repérez le QR code et scannez-le.",
+    "qr": "Parlez à l'étudiant de troisième année, dans le hall A.",
+    "npc": "Trouvez la porte de M. Combe dans les bureaux des professeurs (hall A, couloir nord-ouest).",
+    "done": "Mission du jour terminée."
+  }
+}

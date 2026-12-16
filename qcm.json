@@ -1,0 +1,15 @@
+{
+  "questions": [
+    { "q": "Quelle est l'origine du mot \"robot\" ?", "options": ["Latin", "Grec", "Tchèque", "Anglais"], "answer": 2 },
+    { "q": "Qui a popularisé les trois lois de la robotique ?", "options": ["Karel Čapek", "Isaac Asimov", "Alan Turing", "Elon Musk"], "answer": 1 },
+    { "q": "Selon la définition générale, un robot est :", "options": ["Un humain amélioré", "Un appareil automatique programmable", "Un ordinateur uniquement", "Une machine volante uniquement"], "answer": 1 },
+    { "q": "Que signifie ROV ?", "options": ["Robot Operating Vehicle", "Remote Observation Vehicle", "Remotely Operated Vehicle", "Robotic Ocean Vehicle"], "answer": 2 },
+    { "q": "Quel type de robot est un drone ?", "options": ["Robot marin", "Robot mobile", "Robot volant", "Robot manipulateur"], "answer": 2 },
+    { "q": "Quel robot est utilisé pour l'exploration spatiale ?", "options": ["Robot aspirateur", "Robot humanoïde", "Robot mobile", "Robot culinaire"], "answer": 2 },
+    { "q": "Que signifie AMR ?", "options": ["Automated Mechanical Robot", "Autonomous Mobile Robot", "Artificial Machine Robot", "Advanced Manipulation Robot"], "answer": 1 },
+    { "q": "Quelle organisation donne une définition des robots manipulateurs ?", "options": ["NASA", "ISO", "AFNOR", "IEEE"], "answer": 2 },
+    { "q": "Quel est le premier robot programmable (1954) ?", "options": ["Asimo", "Pepper", "Unimate", "Curiosity"], "answer": 2 },
+    { "q": "Dans quelle entreprise les premiers robots ont-ils été utilisés sur une chaîne de montage (1961) ?", "options": ["Toyota", "Renault", "General Motors", "Tesla"], "answer": 2 },
+    { "q": "Quelle caractéristique définit un robot manipulateur ?", "options": ["Il vole uniquement", "Il est uniquement décoratif", "Il possède plusieurs degrés de liberté", "Il ne peut pas être reprogrammé"], "answer": 2 }
+  ]
+}

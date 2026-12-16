@@ -1,0 +1,115 @@
+{
+  "default": "ax12",
+  "rooms": [
+    {
+      "id": "ax12",
+      "name": "Salle AX12 — Robotique générale",
+      "capacity": 30,
+      "size": [14, 12],
+      "height": 4,
+      "color": "#e6d8b5",
+      "floor": "#c9b99a",
+      "wall": "#f1ece1",
+      "spawn": [0, 0, 3],
+      "doors": [
+        { "to": "hall-a", "position": [0, 1.4, 5.8], "rotation": 180, "gate": "videoDone" }
+      ]
+    },
+    {
+      "id": "hall-a",
+      "name": "Hall A",
+      "capacity": 40,
+      "size": [39.28, 38.61],
+      "height": 5,
+      "color": "#a9cdea",
+      "floor": "#d9d3c7",
+      "wall": "#f3f1ec",
+      "spawn": [-1.6, 0, 5.62],
+      "doors": [
+        { "to": "ax12", "position": [5.06, 1.4, 5.85], "rotation": -90, "width": 1.55 },
+        { "to": "ax12", "position": [5.06, 1.4, 11.07], "rotation": -90, "width": 1.55 },
+        { "to": "ax12", "position": [17.35, 1.4, 3.38], "rotation": 180, "width": 1.55 },
+        { "to": "ax12", "position": [17.66, 1.4, 12.96], "rotation": 0, "width": 1.55 },
+        { "to": "hall-b", "position": [19.6, 1.4, 1.62], "rotation": -90, "width": 3.2, "gate": "videoDone" },
+        { "to": "bureau-profs", "position": [-13.97, 1.4, -15.57], "rotation": 0, "width": 1.55, "gate": "qrOk" }
+      ]
+    },
+    {
+      "id": "hall-b",
+      "name": "Hall B",
+      "capacity": 40,
+      "size": [47.77, 59.64],
+      "height": 7.6,
+      "color": "#9cc3e6",
+      "floor": "#d3cfc6",
+      "wall": "#eef1f5",
+      "spawn": [-0.04, 0, -0.83],
+      "doors": [
+        { "to": "hall-a", "position": [-23.84, 1.4, -1.7], "rotation": 90, "width": 3.4 },
+        { "to": "salle-info", "position": [-10, 1.4, 20.62], "rotation": 180, "width": 1.55, "gate": "codeOk", "spawnDist": 1.1 }
+      ]
+    },
+    {
+      "id": "salle-info",
+      "name": "Salle informatique libre",
+      "capacity": 30,
+      "size": [14, 12],
+      "height": 4,
+      "color": "#b5c9e6",
+      "floor": "#a9b4c4",
+      "wall": "#e9eef4",
+      "spawn": [0, 0, 3],
+      "doors": [
+        { "to": "hall-b", "position": [0, 1.4, 5.8], "rotation": 180 }
+      ]
+    },
+    {
+      "id": "bureau-profs",
+      "name": "Bureaux des professeurs",
+      "capacity": 30,
+      "size": [16, 8],
+      "height": 4,
+      "days": ["2"],
+      "color": "#d9cdb8",
+      "floor": "#b9ada0",
+      "wall": "#f1ece1",
+      "spawn": [0, 0, 1.5],
+      "doors": [
+        { "to": "hall-a", "position": [0, 1.4, 3.8], "rotation": 180 }
+      ]
+    },
+    {
+      "id": "tutoriel",
+      "name": "Tutoriel",
+      "capacity": 40,
+      "solo": true,
+      "days": ["1"],
+      "weekdays": ["lundi", "mardi"],
+      "size": [18, 12],
+      "height": 4,
+      "color": "#dfe7f0",
+      "floor": "#c8cfd8",
+      "wall": "#eef1f5",
+      "spawn": [0, 0, 4],
+      "doors": [
+        { "to": "hall-b", "position": [0, 1.4, 5.8], "rotation": 180, "gate": "tutoDone" }
+      ]
+    },
+    {
+      "id": "bx30",
+      "name": "Salle BX30 — Amphithéâtre",
+      "capacity": 40,
+      "days": ["1"],
+      "weekdays": ["lundi", "mardi"],
+      "size": [15, 15],
+      "height": 4,
+      "color": "#e6d8b5",
+      "floor": "#c9b99a",
+      "wall": "#f1ece1",
+      "spawn": [3.5, 0, -3.5],
+      "doors": [
+        { "to": "hall-b", "position": [5.93, 1.4, -4.55], "rotation": -90, "width": 1.7, "arrive": [4.4, -3.4, 50] }
+      ]
+    }
+  ]
+}

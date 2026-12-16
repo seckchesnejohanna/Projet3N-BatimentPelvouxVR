@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prologue ST – Quête 3N</title>
+    <link rel="icon" href="/assets/logo-3n.png" />
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/easyrtc/easyrtc.js"></script>
+    <script src="https://unpkg.com/networked-aframe@^0.12.0/dist/networked-aframe.min.js"></script>
+    <script src="/login.js" defer></script>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.35s; z-index: 20; }
+      #menu { position: fixed; top: 12px; left: 12px; z-index: 10; background: rgba(20,24,32,.85); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px; min-width: 230px; max-width: 280px; }
+      #menu:empty { display: none; }
+      #menu { top: 54px; max-height: calc(100vh - 130px); overflow-y: auto; }
+      body.menu-closed #menu { display: none; }
+      #menu-toggle { position: fixed; top: 12px; left: 12px; z-index: 11; padding: 8px 14px; border: 0; border-radius: 6px; background: rgba(20,24,32,.9); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+      #menu h3 { margin: 0 0 6px; font-size: 15px; }
+      #menu button { display: flex; justify-content: space-between; width: 100%; margin: 3px 0; padding: 6px 8px; border: 0; border-radius: 6px; background: #34445a; color: #fff; cursor: pointer; }
+      #menu button:disabled { opacity: .45; cursor: not-allowed; }
+      #menu button.current { background: #3b7dd8; }
+      #menu .goal { margin: 8px 0 4px; padding: 6px 8px; border-radius: 6px; background: rgba(59,125,216,.25); font-size: 13px; }
+      #menu .demo { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.2); font-size: 12px; }
+      #menu .demo button { background: #5a4a34; font-size: 12px; }
+      #hint { margin-top: 6px; font-size: 12px; opacity: .7; }
+      #announce { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 15; max-width: 80%; background: #ffd54a; color: #111; padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+      
+      /*Bouton Demande d'aide*/
+      #help-btn { position: fixed; left: 12px; bottom: 12px; z-index: 12; padding: 10px 18px; border: 0; border-radius: 999px; background: #f2670f; color: #fff; font-weight: 700; cursor: pointer; }
+      #help-form { position: fixed; left: 12px; bottom: 62px; z-index: 13; width: 240px; display: flex; flex-direction: column; gap: 6px; background: #fff; padding: 12px; border-radius: 10px; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+      #help-form[hidden] { display: none; }
+      #help-form p { margin: 0; }
+      .help-reply { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 16; max-width: 80%; background: #fff; border: 3px solid #1f33a8; border-radius: 10px; padding: 10px 16px; text-align: center; }
+
+      /* Menu de connexion, aux couleurs du logo 3N */
+      #login { position: fixed; inset: 0; z-index: 30; overflow: auto; display: flex; padding: 16px; box-sizing: border-box; background: linear-gradient(135deg, #1b2a9e, #7a3f77 50%, #f2670f); }
+      #login * { box-sizing: border-box; font-family: inherit; }
+      #login [hidden] { display: none; }
+      #login .card { margin: auto; width: 100%; max-width: 420px; background: #fff; color: #1a1f36; border-radius: 16px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+      #login img { display: block; width: 88px; margin: 0 auto 8px; }
+      #login h1 { margin: 0 0 14px; font-size: 20px; text-align: center; }
+      #login .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+      #login .tabs button { flex: 1; padding: 8px; border: 0; border-radius: 8px; background: #eceef5; cursor: pointer; font-weight: 600; }
+      #login .tabs button.on { background: #1f33a8; color: #fff; }
+      #login label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 600; }
+      #login input:not([type=checkbox]), #login select { width: 100%; padding: 9px 10px; border: 1px solid #c9cde0; border-radius: 8px; font-size: 15px; }
+      #login .check { display: flex; align-items: center; gap: 6px; }
+      #login .avatar { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+      #l-preview { background: #eceef5; border-radius: 12px; padding: 4px; }
+      #login .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+      #login .swatches button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #c9cde0; cursor: pointer; }
+      #login .swatches button.on { box-shadow: 0 0 0 3px #1f33a8; }
+      #login .go { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 10px; background: #f2670f; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+      #l-error { color: #b3261e; font-size: 13px; min-height: 18px; margin: 6px 0 0; }
+    </style>
+  </head>
+  <body>
+    <div id="fade"></div>
+    <button id="menu-toggle" type="button" aria-controls="menu" aria-expanded="true">✕ Fermer le menu</button>
+    <div id="menu"></div>
+    <script>
+      (function () {
+        const btn = document.getElementById("menu-toggle");
+        const apply = (closed) => {
+          document.body.classList.toggle("menu-closed", closed);
+          btn.textContent = closed ? "☰ Menu" : "✕ Fermer le menu";
+          btn.setAttribute("aria-expanded", String(!closed));
+          try { localStorage.setItem("vr-menu-closed", closed ? "1" : "0"); } catch (e) {}
+        };
+        let closed = false;
+        try { closed = localStorage.getItem("vr-menu-closed") === "1"; } catch (e) {}
+        apply(closed);
+        btn.onclick = () => apply(!document.body.classList.contains("menu-closed"));
+      })();
+    </script>
+    <!-- login.js affiche le menu de connexion, puis app.js construit la scène -->
+  </body>
+</html>

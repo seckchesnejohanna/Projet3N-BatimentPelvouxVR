@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supervision VR — Tableau de bord</title>
+    <link rel="icon" href="/assets/logo-3n.png" />
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+      :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --late: #fb923c; }
+      * { box-sizing: border-box; }
+      body { margin: 0 auto; max-width: 1100px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.5; background: var(--bg); color: var(--text); padding: 20px 16px; }
+      header, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      header { justify-content: space-between; margin-bottom: 16px; }
+      h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+      h1 img { width: 40px; }
+      h2 { margin: 0 0 12px; font-size: 17px; }
+      .muted { color: var(--muted); font-size: 13px; }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+      .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .kpis .card { margin: 0; padding: 12px 16px; }
+      .kpis b { display: block; font-size: 28px; }
+      select, input, button, textarea { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 8px 12px; background: var(--bg); color: var(--text); }
+      button { background: var(--accent); border: none; font-weight: 600; cursor: pointer; }
+      button.soft { background: var(--border); }
+      textarea { width: 100%; margin-bottom: 8px; }
+      nav { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+      nav button { background: none; color: var(--muted); border-radius: 8px 8px 0 0; border-bottom: 3px solid transparent; padding: 10px 16px; }
+      nav button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+      .count { display: inline-block; min-width: 22px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #f2670f; color: #fff; font-size: 12px; }
+      .count:empty { display: none; }
+      .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+      .scroll { overflow: auto; max-height: 65vh; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      th { color: var(--muted); font-weight: 600; font-size: 13px; position: sticky; top: 0; background: var(--card); white-space: nowrap; }
+      th button, td button.link { background: none; padding: 0; color: inherit; text-align: left; }
+      td button.link strong { color: #93c5fd; }
+      .meter { display: inline-block; width: 120px; height: 10px; margin-right: 8px; border-radius: 5px; background: var(--bg); overflow: hidden; }
+      .meter i { display: block; height: 100%; background: var(--accent); }
+      .late, .late strong { color: var(--late) !important; }
+      .online { color: #6ee7b7; }
+      .bar { display: grid; grid-template-columns: 170px 1fr 50px; gap: 10px; align-items: center; padding: 3px 0; }
+      .bar i { display: block; height: 16px; background: #10b981; border-radius: 4px; }
+      #presence th, #presence td { padding: 5px 8px; white-space: nowrap; text-align: center; }
+      #presence td { color: var(--late); } #presence td:first-child, #presence th:first-child { text-align: left; color: var(--text); }
+      .help { padding: 12px 0; border-top: 1px solid var(--border); }
+      .help form { margin-top: 8px; }
+      #broadcast-input, .help input { flex: 1; min-width: 220px; }
+      dialog { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; width: min(560px, 92vw); max-height: 85vh; }
+      .step-pill { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 6px; font-size: 13px; color: var(--muted); border: 1px solid var(--border); }
+      .step-pill.done { background: rgba(16,185,129,.18); color: #6ee7b7; border-color: rgba(16,185,129,.4); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><img src="/assets/logo-3n.png" alt="" />Supervision — Bâtiment VR</h1>
+      <div class="row"><span id="conn-status" class="muted">Connexion…</span><button id="logout" type="button">Se déconnecter</button></div>
+    </header>
+
+    <section class="kpis">
+      <div class="card"><span class="muted">Connectés maintenant</span><b id="kpi-total">0 / 150</b></div>
+      <div class="card"><span class="muted">Demandes d'aide en attente</span><b id="help-count">0</b></div>
+      <div class="card"><span class="muted">Absents depuis 4 jours ou plus</span><b id="kpi-late">0</b></div>
+      <div class="card"><span class="muted">Mission terminée (connectés)</span><b id="kpi-done">0</b></div>
+    </section>
+
+    <nav role="tablist">
+      <button type="button" role="tab" data-tab="live" aria-selected="true">En direct<span id="help-badge" class="count"></span></button>
+      <button type="button" role="tab" data-tab="students" aria-selected="false">Étudiants</button>
+      <button type="button" role="tab" data-tab="stats" aria-selected="false">Statistiques</button>
+      <button type="button" role="tab" data-tab="answers" aria-selected="false">Réponses</button>
+    </nav>
+
+    <main>
+      <div id="tab-live">
+        <section class="card">
+          <h2>Demandes d'aide</h2>
+          <p id="no-help" class="muted">Aucune demande en attente.</p>
+          <div id="helps"></div>
+        </section>
+        <section class="card">
+          <h2>Envoyer une annonce</h2>
+          <form id="broadcast-form" class="row">
+            <select id="target-room" class="rooms" aria-label="Destinataires"></select>
+            <input id="broadcast-input" maxlength="200" placeholder="Ex : Il reste 10 minutes pour valider le QCM..." required />
+            <button type="submit">Envoyer</button>
+          </form>
+        </section>
+      </div>
+
+      <div id="tab-students" hidden>
+        <section class="card">
+          <div class="toolbar">
+            <div class="row">
+              <select id="chart-week" aria-label="Semaine"><option value="1">Semaine 1</option><option value="2">Semaine 2</option></select>
+              <input id="search" placeholder="Rechercher un pseudo ou un numéro" />
+              <select id="filter-room" class="rooms" aria-label="Salle"></select>
+            </div>
+            <div class="row">
+              <button type="button" class="soft" id="import">Importer les e-mails</button>
+              <input id="csv" type="file" accept=".csv,.txt" hidden />
+              <button type="button" class="soft" id="export-csv">Exporter CSV</button>
+            </div>
+          </div>
+          <p class="muted">Cliquez sur un titre de colonne pour trier, sur un pseudo pour voir sa fiche. En orange : absent depuis 4 jours ou plus. <span id="csv-info"></span></p>
+          <div class="scroll">
+            <table>
+              <thead><tr id="head">
+                <th data-sort="name"><button type="button">Étudiant</button></th>
+                <th data-sort="progress"><button type="button">Progression</button></th>
+                <th data-sort="presence"><button type="button">Présence</button></th>
+                <th data-sort="qcm"><button type="button">QCM</button></th>
+                <th>Salle</th>
+                <th>Rappel</th>
+              </tr></thead>
+              <tbody id="players-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="tab-stats" hidden>
+        <section class="card">
+          <h2>Moyenne aux QCM</h2>
+          <p class="muted">Meilleur essai de chaque étudiant, sur 20.</p>
+          <div id="averages"></div>
+        </section>
+        <section class="card">
+          <h2>Présence par date</h2>
+          <div id="presence" class="scroll"></div>
+        </section>
+      </div>
+
+      <div id="tab-answers" hidden>
+        <section class="card">
+          <h2>Vos explications d'énigmes</h2>
+          <textarea id="notes" rows="6" maxlength="20000"></textarea>
+          <div class="row"><button id="save-notes" type="button">Enregistrer</button><span id="notes-info" class="muted"></span></div>
+        </section>
+        <section class="card"><h2>Fiche réponse</h2><div id="answers-body"></div></section>
+      </div>
+    </main>
+
+    <dialog id="sheet"></dialog>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const ROOMS = { ax12: "Salle AX12", "hall-a": "Hall A", "hall-b": "Hall B", "salle-info": "Salle informatique", "bureau-profs": "Bureaux des professeurs" };
+      const STEPS = [["videoDone", "Vidéo"], ["npcDone", "PNJ"], ["qrOk", "QR"], ["qcmPassed", "QCM"], ["codeOk", "Code"], ["photoFound", "Indice"], ["missionDone", "Fini"]];
+      document.querySelectorAll(".rooms").forEach((s) => {
+        s.innerHTML = '<option value="all">Toutes les salles</option>' + Object.entries(ROOMS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+      });
+      const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      const logout = () => { sessionStorage.removeItem("vr-admin-key"); location.href = "/"; };
+      $("logout").onclick = logout;
+      const adminKey = sessionStorage.getItem("vr-admin-key");
+      if (!adminKey) { sessionStorage.removeItem("vr-logged"); location.replace("/"); }
+
+      const socket = io("/admin");
+      let allPlayers = [];
+      socket.on("connect", () => {
+        socket.emit("admin:auth", adminKey, (r) => (r.ok ? ($("conn-status").textContent = "En direct") : logout()));
+      });
+      socket.on("disconnect", () => ($("conn-status").textContent = "Déconnecté"));
+      socket.on("admin:snapshot", (list) => { allPlayers = Array.isArray(list) ? list : []; render(); });
+
+      let sort = { by: "name", dir: 1 };
+      function render() {
+        const room = $("filter-room").value, q = $("search").value.trim().toLowerCase();
+        const online = allPlayers.filter((p) => p.online), chain = CHAINS[week()];
+        $("kpi-total").textContent = `${online.length} / 150`;
+        $("kpi-late").textContent = students().filter(isLate).length;
+        $("kpi-done").textContent = online.filter((p) => p.state.missionDone).length;
+
+        document.querySelectorAll("#head [data-sort]").forEach((th) => {
+          const on = th.dataset.sort === sort.by;
+          th.setAttribute("aria-sort", on ? (sort.dir > 0 ? "ascending" : "descending") : "none");
+          const b = th.firstElementChild;
+          if (!b.dataset.label) b.dataset.label = b.textContent;
+          b.textContent = b.dataset.label + (on ? (sort.dir > 0 ? " ↑" : " ↓") : " ↕");
+        });
+
+        $("players-body").innerHTML = students()
+          .filter((p) => (!q || `${p.name} ${p.uid}`.toLowerCase().includes(q)) && (room === "all" || (p.online && p.room === room)))
+          .sort(compare)
+          .map((p) => {
+            const score = mark(p, week()), days = (p.dates || []).length;
+            const seen = p.never ? "" : p.online ? '<span class="online">en ligne</span>' : `vu le ${new Date(p.updatedAt).toLocaleDateString("fr-FR")}`;
+            return `<tr class="${isLate(p) ? "late" : ""}">
+              <td><button type="button" class="link" data-uid="${attr(p.uid)}"><strong>${esc(p.name)}</strong><br><span class="muted">${esc(p.uid)}</span></button></td>
+              <td><span class="meter"><i style="width:${(100 * done(p)) / chain.length}%"></i></span>${done(p)}/${chain.length}</td>
+              <td>${days} jour${days > 1 ? "s" : ""}<br><span class="muted">${seen}</span></td>
+              <td>${score === null ? "—" : `${score.toFixed(1)}/20`}</td>
+              <td>${p.online ? esc(ROOMS[p.room] || p.room) : "—"}</td>
+              <td><button type="button" class="soft" data-mail="${attr(p.uid)}">E-mail</button></td>
+            </tr>`;
+          }).join("") || '<tr><td colspan="6" class="muted">Aucun étudiant.</td></tr>';
+      }
+      ["search", "filter-room"].forEach((id) => $(id).addEventListener("input", render));
+      $("head").addEventListener("click", (e) => {
+        const th = e.target.closest("[data-sort]");
+        if (!th) return;
+        sort = { by: th.dataset.sort, dir: sort.by === th.dataset.sort ? -sort.dir : 1 };
+        render();
+      });
+
+      $("broadcast-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const message = $("broadcast-input").value.trim();
+        if (!message) return;
+        socket.emit("admin:broadcast", { targetRoom: $("target-room").value, message });
+        $("broadcast-input").value = "";
+      });
+
+      $("export-csv").addEventListener("click", () => {
+        // guillemets + neutralisation des formules de tableur
+        const cell = (v) => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+        const head = ["Numero", "Email", "Pseudo", "Journee", "Salle", ...STEPS.map((s) => s[1]), "ScoreQCM", "Essais"];
+        const rows = allPlayers.map((p) =>
+          [cell(p.uid), cell(emails[p.uid] || ""), cell(p.name), p.day, cell(p.room), ...STEPS.map(([k]) => (p.state[k] ? 1 : 0)), cell(p.qcmScore), p.attempts].join(";"));
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["﻿" + [head.join(";"), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" }));
+        a.download = `supervision-vr-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      });
+      // ---- Demandes d'aide ----
+      let helps = [];
+      const time = (t) => new Date(t).toLocaleTimeString("fr-FR");
+      const forms = new Map(); // conserve la saisie en cours quand la liste change
+      socket.on("admin:helps", (list) => {
+        helps = list;
+        const open = helps.filter((h) => !h.done);
+        $("help-count").textContent = open.length;
+        $("help-badge").textContent = open.length || "";
+        $("no-help").hidden = open.length > 0;
+        for (const [id, el] of forms) if (!open.some((h) => h.id === id)) { el.remove(); forms.delete(id); }
+        open.filter((h) => !forms.has(h.id)).forEach((h) => {
+          const el = document.createElement("div");
+          el.className = "help";
+          el.innerHTML = `<b>${esc(h.name)}</b> · ${esc(ROOMS[h.room] || h.room)} · ${time(h.at)} · ${esc(h.category)}
+            <div>${esc(h.message)}</div>
+            <form class="row"><input maxlength="300" placeholder="Votre réponse (facultative)" /><button>Répondre et clore</button></form>`;
+          el.querySelector("form").onsubmit = (e) => {
+            e.preventDefault();
+            socket.emit("admin:help-reply", { id: h.id, reply: el.querySelector("input").value });
+          };
+          $("helps").appendChild(el);
+          forms.set(h.id, el);
+        });
+      });
+
+      // ---- Fiche étudiant ----
+      $("players-body").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-uid]");
+        const p = b && students().find((x) => x.uid === b.dataset.uid);
+        if (!p) return;
+        const list = (items) => (items.length ? `<ul>${items.join("")}</ul>` : "<p>Rien pour le moment.</p>");
+        const steps = Object.entries(p.stepTimes).sort((a, b) => a[1] - b[1]).map(([key, at]) => {
+          const [day, k] = key.split(":");
+          return `<li>${time(at)} · semaine ${esc(day)} · ${(STEPS.find((s) => s[0] === k) || [k, k])[1]}</li>`;
+        });
+        $("sheet").innerHTML = `<h2>${esc(p.name)} · n° ${esc(p.uid)}</h2>
+          <p>${STEPS.filter(([k]) => CHAINS[week()].includes(k)).map(([k, l]) => `<span class="step-pill ${p.stepTimes[`${week()}:${k}`] ? "done" : ""}">${l}</span>`).join("")}</p>
+          <h3>Heure de chaque étape</h3>${list(steps)}
+          <h3>Essais QCM</h3>${list(p.qcmHistory.map((q) => `<li>${time(q.at)} · semaine ${esc(q.day)} · ${esc(q.score)}</li>`))}
+          <h3>Demandes d'aide</h3>${list(helps.filter((h) => h.uid === p.uid).map((h) =>
+            `<li>${time(h.at)} · ${esc(h.category)} ${esc(h.message)}<br>${h.done ? `Réponse : ${esc(h.reply)}` : "En attente"}</li>`))}
+          <form method="dialog"><button>Fermer</button></form>`;
+        $("sheet").showModal();
+      });
+
+      // ---- Graphiques et e-mails ----
+      let emails = {};
+      const CHAINS = { 1: ["videoDone", "npcDone", "qcmPassed", "codeOk", "photoFound", "missionDone"], 2: ["qrOk", "npcDone", "missionDone"] };
+      const ABSENT = 4 * 24 * 3600 * 1000;
+      const students = () => [
+        ...allPlayers,
+        // inscrits dans la liste mais jamais connectés
+        ...Object.keys(emails).filter((n) => !allPlayers.some((p) => p.uid === n))
+          .map((n) => ({ uid: n, name: "jamais connecté", never: true, stepTimes: {}, qcmHistory: [], dates: [] })),
+      ];
+      const isLate = (p) => p.never || (!p.online && Date.now() - p.updatedAt >= ABSENT);
+      const label = (p) => `${esc(p.uid)} · ${esc(p.name)}`;
+      const attr = (v) => esc(v).replace(/"/g, "&quot;");
+
+      const week = () => $("chart-week").value;
+      const done = (p) => CHAINS[week()].filter((k) => p.stepTimes[`${week()}:${k}`]).length;
+      // meilleur essai sur 20, ou null si aucun QCM
+      const mark = (p, w) => {
+        const marks = p.qcmHistory.filter((q) => q.day === w).map((q) => q.score.split("/").map(Number))
+          .filter(([, total]) => total).map(([score, total]) => (20 * score) / total);
+        return marks.length ? Math.max(...marks) : null;
+      };
+      const KEYS = { progress: done, presence: (p) => (p.dates || []).length, qcm: (p) => mark(p, week()), name: (p) => p.name };
+      function compare(a, b) {
+        const key = KEYS[sort.by], x = key(a), y = key(b);
+        if (x === null || y === null) return (x === null) - (y === null) || a.name.localeCompare(b.name); // sans note : à la fin
+        const diff = typeof x === "string" ? x.localeCompare(y) : x - y;
+        return diff * sort.dir || a.name.localeCompare(b.name);
+      }
+
+      function charts() {
+        const list = students().sort((a, b) => a.name.localeCompare(b.name));
+        const dates = [...new Set(list.flatMap((p) => p.dates || []))].sort().slice(-21);
+        $("presence").innerHTML = dates.length ? `<table><tr><th>Étudiant</th>${dates.map((d) => `<th>${d.slice(8)}/${d.slice(5, 7)}</th>`).join("")}</tr>${list.map((p) =>
+          `<tr><td class="${isLate(p) ? "late" : ""}">${label(p)}</td>${dates.map((d) => `<td>${(p.dates || []).includes(d) ? "●" : ""}</td>`).join("")}</tr>`).join("")}</table>` : '<p class="muted">Aucune connexion enregistrée.</p>';
+
+        $("averages").innerHTML = ["1", "2"].map((w) => {
+          const best = list.map((p) => mark(p, w)).filter((n) => n !== null);
+          const avg = best.length ? best.reduce((a, b) => a + b, 0) / best.length : 0;
+          return `<div class="bar"><span>Semaine ${w} (${best.length} étud.)</span><span><i style="width:${5 * avg}%"></i></span><span>${best.length ? avg.toFixed(1) : "—"}</span></div>`;
+        }).join("");
+      }
+      socket.on("admin:snapshot", charts);
+      socket.on("admin:emails", (map) => { emails = map; $("csv-info").textContent = `${Object.keys(map).length} adresse(s) e-mail importée(s).`; charts(); render(); });
+      $("chart-week").onchange = render;
+      $("import").onclick = () => $("csv").click();
+      setInterval(charts, 60000);
+
+      $("players-body").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-mail]");
+        const p = b && students().find((x) => x.uid === b.dataset.mail);
+        if (!p) return;
+        if (!emails[p.uid]) return alert(`Pas d'adresse pour le n° ${p.uid} : importez la liste CSV (numéro;e-mail).`);
+        const subject = "Prologue ST – Quête 3N : un petit rappel";
+        const body = `Bonjour,\n\n${isLate(p) ? "Nous ne vous avons pas vu dans le bâtiment virtuel depuis plusieurs jours." : "Pensez à poursuivre votre mission dans le bâtiment virtuel."}\nConnectez-vous : ${location.origin}\nEn cas de blocage, utilisez le bouton « Aide ».\n\nL'équipe pédagogique`;
+        location.href = `mailto:${emails[p.uid]}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      });
+
+      $("csv").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const rows = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.split(/[;,\t]/).map((c) => c.trim().replace(/^"|"$/g, "")));
+        socket.emit("admin:emails", rows);
+        e.target.value = "";
+      };
+
+      // ---- Fiche réponse ----
+      let notesLoaded = false;
+      const loadAnswers = () => {
+        socket.emit("admin:answers", (a) => {
+          $("answers-body").innerHTML = a.weeks.map((w) => `<h3>Semaine ${esc(w.week)}</h3><ul>
+              ${w.code ? `<li>Code de la salle informatique : <b>${esc(w.code)}</b> (QCM : ${esc(w.passMark)} bonnes réponses minimum)</li>` : ""}
+              ${w.offices.map((o) => `<li>Bureau à trouver : <b>${esc(o)}</b></li>`).join("")}</ul>`).join("") +
+            `<h3>QR codes</h3><ul>${a.qr.map((q) => `<li>${esc(q.label)} : ${esc(location.origin + q.url)}</li>`).join("")}</ul>
+            <h3>Réponses aux QCM (${a.questions.length} questions)</h3><ol>${a.questions.map((q) => `<li>${esc(q.q)}<br><b>${esc(q.good)}</b></li>`).join("")}</ol>`;
+          if (!notesLoaded) { $("notes").value = a.notes; notesLoaded = true; }
+        });
+      };
+      document.querySelector("nav").addEventListener("click", (e) => {
+        const tab = e.target.closest("[data-tab]");
+        if (!tab) return;
+        document.querySelectorAll("[data-tab]").forEach((b) => {
+          b.setAttribute("aria-selected", b === tab);
+          $(`tab-${b.dataset.tab}`).hidden = b !== tab;
+        });
+        if (tab.dataset.tab === "answers") loadAnswers();
+      });
+      $("save-notes").onclick = () => {
+        $("notes-info").textContent = "Enregistrement…";
+        socket.emit("admin:notes", $("notes").value, () => ($("notes-info").textContent = "Enregistré"));
+      };
+
+      setInterval(render, 5000);
+    </script>
+  </body>
+</html>

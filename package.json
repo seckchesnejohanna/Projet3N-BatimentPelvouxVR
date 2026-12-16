@@ -1,0 +1,14 @@
+{
+  "name": "aframe-building-starter",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Prototype VR : mission du jour (AX12, Hall B, salle informatique) avec A-Frame et Networked-A-Frame",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "open-easyrtc": "2.1.4",
+    "socket.io": "^4.8.1"
+  }
+}
