@@ -53,14 +53,14 @@
       "id": "salle-info",
       "name": "Salle informatique libre",
       "capacity": 30,
-      "size": [14, 12],
-      "height": 4,
+      "size": [7, 10],
+      "height": 4.4,
       "color": "#b5c9e6",
       "floor": "#a9b4c4",
       "wall": "#e9eef4",
-      "spawn": [0, 0, 3],
+      "spawn": [-1.55, 0, 3.6],
       "doors": [
-        { "to": "hall-b", "position": [0, 1.4, 5.8], "rotation": 180 }
+        { "to": "hall-b", "position": [-1.55, 1.4, 4.9], "rotation": 180, "width": 1.8, "spawnDist": 1.1 }
       ]
     },
     {

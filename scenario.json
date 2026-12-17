@@ -6,7 +6,7 @@
   "npc": {
     "name": "Étudiant L3",
     "model": "/assets/pnj.glb",
-    "height": 0.004,
+    "height": 0.01,
     "rotationY": 0,
     "lines": [
       "Vous êtes en L1 ? Alors vous pouvez peut-être m'aider.",
@@ -26,7 +26,7 @@
         -20.47
       ],
       "rotY": 0,
-      "height": 0.0035,
+      "height": 0.01,
       "color": "#8a2f3a",
       "name": "Secrétaire",
       "lines": [
@@ -69,24 +69,6 @@
       "lines": [
         "Moi je pense que c'est juste un problème de logistique.",
         "Mais bon, ça fait quand même bizarre."
-      ]
-    },
-    {
-      "room": "hall-a",
-      "label": "Test 1",
-      "model": "/assets/pnj-test1.glb",
-      "pos": [
-        -5.78,
-        10,
-        0
-      ],
-      "rotY": 90,
-      "height": 0.014,
-      "color": "#2f6f4f",
-      "name": "Test1",
-      "lines": [
-        "guguguugguug",
-        "hihihihihihiihi"
       ]
     },
     {

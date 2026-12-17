@@ -25,7 +25,7 @@
   "npc": {
     "name": "Étudiant L3",
     "model": "/assets/pnj.glb",
-    "height": 1.8,
+    "height": 0.01,
     "rotationY": 0,
     "room": "hall-a",
     "trigger": "qrOk",
@@ -79,7 +79,7 @@
         -20.47
       ],
       "rotY": 0,
-      "height": 1.2,
+      "height": 0.01,
       "color": "#8a2f3a",
       "name": "Secrétaire",
       "lines": [

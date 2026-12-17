@@ -143,6 +143,54 @@
     return c.toDataURL();
   }
 
+  // ---- Salle informatique : collisions relevées sur salle-info.glb (7 m × 10 m, centré sur l'origine) ----
+  // Boîtes [centre x, centre z, demi-longueur x, demi-longueur z, angle] : l'axe local x est (cos a, sin a) dans le plan x-z.
+  // Murs : l'épaisseur est pleine, y compris à l'emplacement des portes (on en sort par le clic sur la porte, pas à pied).
+  const SalleInfo = (() => {
+    const R = 0.28; // rayon du joueur (comme les halls)
+    const WALLS = [
+      [-3.575, 0, 0.075, 5, 0], [3.575, -1.605, 0.075, 3.5, 0], [-1.062, 5, 2.5, 0.075, 0], [0, -5, 3.5, 0.075, 0],
+      [2.455, 3.462, 2.25, 0.075, -0.9599], // mur en biais de l'angle sud-est
+    ];
+    // 13 tables (plateau 0.9 × 1.7 m) et 15 chaises (0.42 × 0.42 m) : positions [x, z]
+    const TABLES = [[1.27, -4.034], [1.27, -2.297], [1.27, -0.558], [1.27, 1.167], [0.346, -2.279], [0.345, -4.021], [0.346, -0.555], [0.346, 1.157],
+      [-2.997, -4.038], [-2.997, -2.501], [-2.997, -0.966], [-2.997, 0.578], [-2.997, 2.114]];
+    const CHAIRS = [[-0.158, 1.492], [-0.158, 0.704], [-0.158, -0.572], [-0.158, -2.264], [-0.158, -4.04], [1.894, -4.04], [1.894, -2.391], [1.894, -0.623],
+      [1.894, 0.783], [1.894, 1.538], [-2.405, -4.04], [-2.405, -2.586], [-2.405, -1.014], [-2.405, 0.604], [-2.405, 2.037]];
+    const boxes = [
+      ...WALLS,
+      ...TABLES.map(([x, z]) => [x, z, 0.45, 0.85, 0]),
+      ...CHAIRS.map(([x, z]) => [x, z, 0.21, 0.21, 0]),
+    ].map(([cx, cz, hx, hz, a]) => ({ cx, cz, hx, hz, c: Math.cos(a), s: Math.sin(a) }));
+
+    // Repousse le point p hors de chaque boîte (cercle de rayon R contre rectangle orienté)
+    function push(p) {
+      for (let pass = 0; pass < 3; pass++)
+        for (const b of boxes) {
+          const dx = p.x - b.cx, dz = p.z - b.cz;
+          const lx = dx * b.c + dz * b.s, lz = -dx * b.s + dz * b.c; // repère de la boîte
+          const ex = lx - Math.max(-b.hx, Math.min(b.hx, lx)), ez = lz - Math.max(-b.hz, Math.min(b.hz, lz));
+          const d = Math.hypot(ex, ez);
+          if (d >= R) continue;
+          let ox, oz; // déplacement dans le repère de la boîte
+          if (d > 1e-6) { ox = (ex / d) * (R - d); oz = (ez / d) * (R - d); }
+          else if (b.hx - Math.abs(lx) < b.hz - Math.abs(lz)) { ox = Math.sign(lx || 1) * (b.hx - Math.abs(lx) + R); oz = 0; } // centre dans la boîte
+          else { ox = 0; oz = Math.sign(lz || 1) * (b.hz - Math.abs(lz) + R); }
+          p.x += ox * b.c - oz * b.s; p.z += ox * b.s + oz * b.c;
+        }
+    }
+    // Déplacement de « from » vers « to » en glissant le long des obstacles (par petits pas)
+    function collide(from, to) {
+      const dx = to.x - from.x, dz = to.z - from.z;
+      const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.12));
+      const p = { x: from.x, z: from.z, y: 0 };
+      for (let i = 0; i < n; i++) { p.x += dx / n; p.z += dz / n; push(p); }
+      return p;
+    }
+    return { collide, boxes };
+  })();
+  window.SalleInfo = SalleInfo;
+
   // ---- Composants ----
 
   //Animation
@@ -318,7 +366,7 @@
       const bx = this.data.bounds.x - 0.6, bz = this.data.bounds.y - 0.6;
       let cx = Math.max(-bx, Math.min(bx, this.p.x));
       let cz = Math.max(-bz, Math.min(bz, this.p.z));
-      const RW = { "hall-a": window.HallA, "hall-b": window.HallB }[this.el.sceneEl.dataset.room];
+      const RW = { "hall-a": window.HallA, "hall-b": window.HallB, "salle-info": window.SalleInfo }[this.el.sceneEl.dataset.room];
       if (RW) { // murs, arbres, escaliers
         const next = this.last ? RW.collide(this.last, { x: cx, z: cz }) : { x: cx, z: cz, y: 0 };
         ({ x: cx, z: cz } = next);
@@ -458,6 +506,7 @@
     if (room.id === "hall-b") return hallBStructureHTML();
     if (room.id === "ax12") return ax12StructureHTML();
     if (room.id === "bx30") return bx30StructureHTML();
+    if (room.id === "salle-info") return infoStructureHTML();
     let s = "";
     s += `<a-plane id="floor" rotation="-90 0 0" width="${W}" height="${D}" color="${room.floor}"></a-plane>`;
     s += `<a-plane rotation="90 0 0" position="0 ${H} 0" width="${W}" height="${D}" color="#f7f7f5"></a-plane>`;
@@ -491,6 +540,7 @@
 
   const REAL = ["hall-a", "hall-b", "ax12", "bx30"]; // salles dont les portes suivent le plan (ouvertures larges)
   function doorsHTML() {
+    if (room.id === "salle-info") return room.doors.map(infoDoorHTML).join("");
     if (REAL.includes(room.id)) return room.doors.map(hallADoorHTML).join("");
     return room.doors
       .map((d) => {
@@ -531,6 +581,23 @@
     s += B(-hw, H / 2, 0, 0.2, H, D, wallColor) + B(hw, H / 2, 0, 0.2, H, D, wallColor);
     for (const x of [-4.5, 0, 4.5]) for (const z of [-4.5, -1.5, 1.5, 4.5]) s += F(x, H - 0.03, z, 0.9, 0.04, 0.9, "#ffffff");
     return s;
+  }
+
+  // ---- Salle informatique : modèle 3D (assets/salle-info.glb : sol, murs, plafond, fenêtres, tables, chaises, ordinateurs, tableau, portes) ----
+  // Le modèle fait 7 m × 10 m, centré sur l'origine, sol à y = 0 : aucun recalage nécessaire.
+  function infoStructureHTML() {
+    return `<a-entity gltf-model="/assets/salle-info.glb"></a-entity>`;
+  }
+  // Porte vers le hall B : le vantail est dans le modèle 3D (porte double du mur sud), on ajoute seulement
+  // une zone cliquable invisible par-dessus et la plaque de nom au-dessus du cadre.
+  function infoDoorHTML(d) {
+    const target = byId()[d.to], w = d.width || 1.8, plate = 1.7;
+    return `
+      <a-entity class="door" data-to="${d.to}" position="${d.position.join(" ")}" rotation="0 ${d.rotation} 0">
+        <a-box class="clickable slab" position="0 -0.25 0.05" width="${w}" height="2.3" depth="0.2" material="opacity: 0; transparent: true; depthWrite: false"></a-box>
+        ${B(0, 1.35, 0, plate, 0.54, 0.04, "#1d3b63")}
+        <a-entity class="door-label" position="0 1.35 0.03" ${ut(doorLabel(target), { width: plate - 0.08, size: 0.095, color: "#ffffff" })}></a-entity>
+      </a-entity>`;
   }
 
   // ---- BX30 : modèle 3D de l'amphi (salle-bx30.glb), recentré sur la salle de 12 m × 11 m ----
@@ -682,7 +749,7 @@
     let s = "";
     HB.COLUMNS.forEach(([px, py, h]) => { const hh = h || H; s += B(X(px), hh / 2, Z(py), 0.55, hh, 0.55, "#e5e2da") + B(X(px), 0.15, Z(py), 0.66, 0.3, 0.66, "#bfbab0"); });
     for (let i = 0; i < 10; i++) s += locker(X(366 + i * 6.4), Z(716) + 0.35, 0, i % 2 ? "#5e7aa3" : "#4a6a96");
-
+    
     // enseigne suspendue au-dessus de l'arrivée
     s += G(X(320), 0, Z(432), 0,
       B(0, 3.3, 0, 4.2, 0.6, 0.06, "#1d3b63") + B(-1.8, 5.5, 0, 0.03, 4.2, 0.03, "#888") + B(1.8, 5.5, 0, 0.03, 4.2, 0.03, "#888") +
@@ -704,20 +771,13 @@
   }
 
   // ---- Salle informatique ----
+  // Le mobilier (tables, chaises, ordinateurs, tableau, armoire) est dans salle-info.glb : il ne reste que l'indice,
+  // posé dans l'allée centrale (zone libre entre les deux rangées de tables).
   function infoHTML() {
     let s = "";
-    for (const z of [-3.4, -1.1, 1.1, 3.4]) s += station(-6.2, z, 90) + station(6.2, z, -90);
-    for (const z of [-2.4, 0, 2.4]) s += station(-3, z, 90) + station(3, z, -90);
-    s += whiteboard(0, 1.9, -hd + 0.12, 0, 3.2, 1.4);
-    // baie serveur + imprimante
-    s += B(-5.5, 1.0, -hd + 0.55, 0.7, 2.0, 0.9, "#222") +
-      F(-5.5, 1.6, -hd + 1.01, 0.5, 0.05, 0.02, "#2ecc71") + F(-5.5, 1.4, -hd + 1.01, 0.5, 0.05, 0.02, "#3a7bd5") + F(-5.5, 1.2, -hd + 1.01, 0.5, 0.05, 0.02, "#2ecc71") + F(-5.5, 1.0, -hd + 1.01, 0.5, 0.05, 0.02, "#e9c46a");
-    s += B(5.5, 0.4, -hd + 0.5, 1.2, 0.8, 0.6, "#7a8696") + B(5.5, 0.95, -hd + 0.5, 0.6, 0.3, 0.45, "#d9d9d9");
-    s += board(-4.5, 1.9, hd - 0.12, 180, 2.4, 1.2) + clock(4.5, 2.9, hd - 0.12, 180) + extinguisher(-1.9, hd - 0.25);
-    s += plant(6.4, 5.3) + plant(-6.4, 5.3);
-    s += `<a-image id="photo" class="clickable" src="/assets/robot.svg" width="0.7" height="0.525" position="0 0.03 -1" rotation="-90 0 25"></a-image>`;
+    s += `<a-image id="photo" class="clickable" src="/assets/robot.svg" width="0.7" height="0.525" position="-1.3 0.03 -1" rotation="-90 0 25"></a-image>`;
     if (!state.photoFound)
-      s += `<a-ring id="beacon" position="0 0.02 -1" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.5" material="color: #ffd54a; shader: flat"
+      s += `<a-ring id="beacon" position="-1.3 0.02 -1" rotation="-90 0 0" radius-inner="0.45" radius-outer="0.5" material="color: #ffd54a; shader: flat"
           animation="property: scale; from: 1 1 1; to: 1.3 1.3 1.3; dir: alternate; loop: true; dur: 900"></a-ring>`;
     return s;
   }
@@ -974,7 +1034,7 @@
       <a-entity id="me"
         player-info="name: ${name.replace(/[";:]/g, "")}; color: ${color}"
         ${solo ? "" : 'networked="template: #avatar-template; attachTemplateToLocal: false"'}
-        follow-camera="bounds: ${hw} ${hd}"></a-entity>
+        follow-camera="bounds: ${room.id === "salle-info" ? hw + 0.3 : hw} ${room.id === "salle-info" ? hd + 0.3 : hd}"></a-entity>
     </a-scene>`
   );
 

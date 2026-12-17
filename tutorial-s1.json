@@ -17,7 +17,7 @@
     "room": "tutoriel",
     "tutoStep": 5,
     "label": "guide tutoriel",
-    "model": "/assets/pnj.glb",
+    "model": "/assets/pnj-tuto.glb",
     "pos": [6.5, -0.5, -3.5],
     "rotY": -45,
     "height": 0.011,
