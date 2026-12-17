@@ -680,7 +680,7 @@
   function hallBHTML() {
     const { X, Z } = HB;
     let s = "";
-    HB.COLUMNS.forEach(([px, py]) => { s += column(X(px), Z(py)); });
+    HB.COLUMNS.forEach(([px, py, h]) => { const hh = h || H; s += B(X(px), hh / 2, Z(py), 0.55, hh, 0.55, "#e5e2da") + B(X(px), 0.15, Z(py), 0.66, 0.3, 0.66, "#bfbab0"); });
     for (let i = 0; i < 10; i++) s += locker(X(366 + i * 6.4), Z(716) + 0.35, 0, i % 2 ? "#5e7aa3" : "#4a6a96");
 
     // enseigne suspendue au-dessus de l'arrivée

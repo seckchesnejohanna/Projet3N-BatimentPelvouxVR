@@ -9,10 +9,12 @@
   const PX = (x) => x / KX + CX, PY = (z) => z / KY + CY;
   const X0 = 10, X1 = 631, Y0 = 20, Y1 = 843;   // enveloppe du bâtiment
   const SIZE = [(X1 - X0) * KX, (Y1 - Y0) * KY];
-  const H1 = 3.6, UP = 3.8, H = 7.6, T = 0.18, DOOR_H = 2.4, R = 0.28;
+  // H1 : plafond du rez-de-chaussée (sous la dalle de l'étage) ; UP : sol fini de l'étage ; H : sous la verrière (mesuré sur les photos : les colonnes font ~4,4 m)
+  const H1 = 4.3, UP = 4.7, H = 8.5, T = 0.18, DOOR_H = 2.4, R = 0.28;
   const TEAL = "#2a9aa6", RAIL = "#12717c", WOOD = "#9a5a26", WHITE = "#e6e1d8", GREY = "#8b9097";
   const ATR = [212, 200, 426, 715];             // atrium central (ouvert sur 2 niveaux)
-  const BR = { y: 549, w: 2.0 };                // passerelle est-ouest du premier étage : bord sud (px carte) et largeur (m)
+  const BR = { y: 456, w: 2.0 };                // passerelle est-ouest du premier étage, posée sur les colonnes (230,444) et (418,440) : bord sud (px carte) et largeur (m)
+  const ST = { n1: 19, n2: 8, LD: 2.6, HL: 3.3 }; // grand escalier : marches de la 1re volée, de la 2de, longueur et hauteur du palier plat (m)
 
   const rect = (x1, y1, x2, y2) => [[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]];
   const poly = (...p) => [...p, p[0]];
@@ -100,11 +102,16 @@
   const STAIRS = [
     { r: [13, 177, 48, 233], dir: 1, side: 1, wall: 152, walk: false },                    // flèche ↓ (angle bibliothèque)
     // grand escalier : volée droite (pied au sud, flèche ↑) jusqu'à la passerelle du premier étage ; seul le bas (y > 588) est infranchissable
-    { r: [333, BR.y, 368, 634], dir: -1, side: -1, wall: 715, walk: false, straight: true, block: [333, 588, 368, 634] },
+    { r: [333, BR.y, 368, 634], dir: -1, side: -1, wall: 715, walk: false, straight: true, block: [333, 572, 368, 634] },
   ];
   const MC = [265, 582, 309, 630];                              // monte-charge (carré rose de la carte)
   const TOWER = [590, 614, 628, 641];                          // tour d'escalier en acier (angle sud-est)
-  const COLUMNS = [[230, 444], [230, 652], [418, 440], [418, 652]];
+  const COLUMNS = [[230, 444, UP - 0.32], [230, 652, UP - 0.32], [418, 440, UP - 0.32], [418, 652, UP - 0.32]]; // [x, y, hauteur] : elles s'arrêtent sous la dalle de l'étage
+  // colonnes rondes portant la passerelle (près de Bx30 et de Pelv'House) et la 1re partie du grand escalier (près du bras robot)
+  const BCOLS = (() => { // colonne sous le palier plat du grand escalier
+    const len = (634 - BR.y) * KY, t = (len - ST.LD) / (ST.n1 + ST.n2);
+    return [[350.5, 634 - (ST.n1 * t + ST.LD / 2) / KY, ST.HL - 0.4]];
+  })();
 
   // ---- Géométrie des murs : on découpe les ouvertures des portes ----
   const angleOf = (d) => (d.o === "h" ? 0 : d.o === "v" ? Math.PI / 2 : d.o);
@@ -254,6 +261,12 @@
     guard(zs - BR.w + 0.03, xa, xb);                       // côté nord, continu
     guard(zs - 0.03, xa, X(333));                          // côté sud, ouverture à l'arrivée de l'escalier
     guard(zs - 0.03, X(368), xb);
+    BCOLS.forEach(([px, py, h]) => { // fût blanc de 0,5 m, base en carreaux, chapiteau évasé sous la dalle
+      const x = X(px), z = Z(py);
+      cyl(x, h / 2, z, 0.5, h, 0.5, WHITE);
+      cyl(x, 0.07, z, 0.62, 0.14, 0.62, "#b5806a");
+      cyl(x, h - 0.12, z, 0.8, 0.24, 0.8, WHITE);
+    });
   }
 
   // appliques rondes
@@ -303,10 +316,24 @@
 
   // ---- Monte-charge : gros cube vert avec portes coulissantes côté sud ----
   {
-    const [x1, y1, x2, y2] = MC, cx = (X(x1) + X(x2)) / 2, cz = (Z(y1) + Z(y2)) / 2, w = X(x2) - X(x1), d = Z(y2) - Z(y1), h = 3.6;
-    box(cx, h / 2, cz, w, h, d, "#2f8f46");
-    box(cx, h + 0.04, cz, w + 0.2, 0.08, d + 0.2, "#1f6a31");
-    box(cx, 0.05, cz, w + 0.1, 0.1, d + 0.1, "#1f6a31");
+    const [x1, y1, x2, y2] = MC, cx = (X(x1) + X(x2)) / 2, cz = (Z(y1) + Z(y2)) / 2, w = X(x2) - X(x1), d = Z(y2) - Z(y1), h = 3.3, top = H - 1.2, MCT = "#1f7f86", MCD = "#17646a";
+    box(cx, h / 2, cz, w, h, d, MCT);                                   // enceinte basse en tôle perforée turquoise
+    box(cx, h + 0.04, cz, w + 0.12, 0.08, d + 0.12, MCD);
+    box(cx, 0.05, cz, w + 0.1, 0.1, d + 0.1, MCD);
+    // ossature métallique ouverte au-dessus : 4 poteaux, traverses et croisillons, jusqu'sous la verrière
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => box(cx + (sx * (w - 0.2)) / 2, (h + top) / 2, cz + (sz * (d - 0.2)) / 2, 0.2, top - h, 0.2, MCT));
+    const lv = [h, h + (top - h) / 2, top];
+    lv.forEach((y) => [-1, 1].forEach((s) => {
+      box(cx, y, cz + (s * (d - 0.2)) / 2, w, 0.16, 0.12, MCT);
+      box(cx + (s * (w - 0.2)) / 2, y, cz, 0.12, 0.16, d, MCT);
+    }));
+    for (let k = 0; k < 2; k++) {
+      const y0 = lv[k], hb = lv[k + 1] - lv[k], ym = y0 + hb / 2;
+      [-1, 1].forEach((s) => [-1, 1].forEach((g) => {
+        box(cx, ym, cz + (s * (d - 0.2)) / 2, Math.hypot(w - 0.2, hb), 0.07, 0.07, "#8fb7bc", 0, 0, g * Math.atan2(hb, w - 0.2));
+        box(cx + (s * (w - 0.2)) / 2, ym, cz, 0.07, 0.07, Math.hypot(d - 0.2, hb), "#8fb7bc", 0, g * Math.atan2(hb, d - 0.2), 0);
+      }));
+    }
     box(cx, 1.15, cz + d / 2 + 0.02, 1.7, 2.3, 0.04, "#b9c2c4");           // portes coulissantes inox
     box(cx, 1.15, cz + d / 2 + 0.05, 0.03, 2.3, 0.03, "#6d767a");
     box(cx + 1.2, 1.15, cz + d / 2 + 0.03, 0.12, 0.26, 0.04, "#f2c230");   // bouton d'appel
@@ -330,24 +357,34 @@
   // Le pied de l'escalier est du côté opposé à la flèche de la carte ; la plate-forme haute se trouve au pied (volée en U).
   STAIRS.forEach(({ r: [x1, y1, x2, y2], dir, side, wall, walk, out, straight }) => {
     const cx = (X(x1) + X(x2)) / 2, cz = (Z(y1) + Z(y2)) / 2, w = X(x2) - X(x1), len = Z(y2) - Z(y1);
-    const half = w / 2, fw = half - 0.12, land = 1.0, run = len - land, n = 11, step = run / n, MID = 1.9, rise = MID / n;
+    const half = w / 2, fw = half - 0.12, land = 1.0, run = len - land, n = 14, step = run / n, MID = UP / 2, rise = MID / n;
     const at = (v) => cz + dir * (v - len / 2); // v : distance depuis le pied
     const x1c = cx - (side * half) / 2, x2c = cx + (side * half) / 2; // volée 1, volée 2
     const slope = Math.atan2(MID, run), L = Math.hypot(run, MID);
     if (straight) { // volée droite jusqu'à la passerelle du premier étage
-      const nn = 22, rs = UP / nn, st = len / nn, fw2 = w - 0.2, sl = Math.atan2(UP, len), Ls = Math.hypot(len, UP);
-      for (let i = 0; i < nn; i++) {
-        box(cx, (i + 1) * rs, at((i + 0.5) * st), fw2, 0.07, st * 1.05, "#bdb4a4");
-        box(cx, (i + 1) * rs + 0.04, at(i * st + 0.07), fw2, 0.012, 0.05, "#2b2d2e");
-      }
-      box(cx, UP / 2 - 0.12, at(len / 2), fw2, 0.16, Ls, WHITE, 0, -dir * sl);
-      [-1, 1].forEach((e) => {
-        const sx = cx + e * (w / 2 - 0.06);
-        box(sx, UP / 2 - 0.08, at(len / 2), 0.1, 0.3, Ls, WHITE, 0, -dir * sl);
-        [1.0, 0.7, 0.4].forEach((h) => box(sx, UP / 2 + h, at(len / 2), 0.05, 0.05, Ls, RAIL, 0, -dir * sl));
-        for (let i = 0; i <= 8; i++) { const q = i / 8; box(sx, q * UP + 0.5, at(q * len), 0.055, 1.05, 0.055, RAIL); }
-      });
-      cyl(cx, 0.85, at(len / 2), 0.3, 1.7, 0.3, WHITE);
+      // première volée, grand palier plat (sur la colonne), seconde volée jusqu'à la passerelle
+      const { n1, n2, LD, HL } = ST, fw2 = w - 0.2, t = (len - LD) / (n1 + n2), r1 = HL / n1, r2 = (UP - HL) / n2, vL = n1 * t;
+      const tread = (v, top, r) => {
+        box(cx, top - 0.09, at(v - t / 2 + 0.02), fw2 - 0.1, r - 0.1, 0.04, "#6f716f");  // contremarche grise en retrait
+        box(cx, top, at(v), fw2, 0.07, t * 1.05, "#bdb4a4");
+        box(cx, top + 0.04, at(v - t / 2 + 0.07), fw2, 0.012, 0.05, "#2b2d2e");
+      };
+      for (let i = 0; i < n1; i++) tread((i + 0.5) * t, (i + 1) * r1, r1);
+      for (let i = 0; i < n2; i++) tread(vL + LD + (i + 0.5) * t, HL + (i + 1) * r2, r2);
+      box(cx, HL, at(vL + LD / 2), fw2, 0.07, LD + 0.05, "#bdb4a4");
+      // gros limon en béton dessous + garde-corps ajouré de chaque côté
+      const seg = (v0, v1, y0, y1) => {
+        const l = v1 - v0, sl = Math.atan2(y1 - y0, l), Ls = Math.hypot(l, y1 - y0), vm = (v0 + v1) / 2, ym = (y0 + y1) / 2;
+        box(cx, ym - 0.22, at(vm), fw2, 0.36, Ls, WHITE, 0, -dir * sl);
+        [-1, 1].forEach((e) => {
+          const sx = cx + e * (w / 2 - 0.06);
+          [1.0, 0.7, 0.4].forEach((h) => box(sx, ym + h, at(vm), 0.05, 0.05, Ls, RAIL, 0, -dir * sl));
+          box(sx, ym + 0.55, at(vm), 0.015, 0.45, Ls, "#3d8f98", 0, -dir * sl);
+          const m = Math.max(1, Math.round(l / 1.4));
+          for (let i = 0; i <= m; i++) { const q = i / m; box(sx, y0 + q * (y1 - y0) + 0.5, at(v0 + q * l), 0.055, 1.05, 0.055, RAIL); }
+        });
+      };
+      seg(0, vL, 0, HL); seg(vL, vL + LD, HL, HL); seg(vL + LD, len, HL, UP);
       return;
     }
     for (let i = 0; i < n; i++) {
@@ -449,37 +486,11 @@
     [[-0.9, -0.2, Math.PI, "#7a2f86"], [0.9, 0.1, 0, "#7a2f86"], [0.1, 1.0, -Math.PI / 2, "#9bc23a"], [-0.2, -1.0, Math.PI / 2, "#9bc23a"],
      [-1.1, 1.1, -2.4, "#7a2f86"], [1.1, -1.0, 0.7, "#9bc23a"]].forEach(([x, z, a, c]) => shell(g, x, z, a, c));
   };
-  // grandes poubelles grises à porte rouge, avec un micro-ondes dans la niche du haut (devant Pelv'House)
+  // grandes poubelles grises à porte rouge (devant Pelv'House)
   const bigBin = (g) => {
     g("b", 0, 0.68, 0, 0.62, 1.36, 0.5, "#8d9195");
     g("b", 0, 0.34, 0.255, 0.5, 0.62, 0.02, "#c9242b"); g("b", 0, 0.9, 0.255, 0.5, 0.2, 0.02, "#c9242b");
-    g("b", -0.2, 0.42, 0.275, 0.025, 0.2, 0.03, "#c9cdd1");                      // poignée inox
-    g("b", 0, 1.17, 0.256, 0.5, 0.3, 0.01, "#1c1e21");                            // niche
-    g("b", 0, 1.15, 0.17, 0.42, 0.22, 0.26, "#8d9195");                           // micro-ondes
-    g("b", -0.05, 1.15, 0.302, 0.27, 0.16, 0.01, "#14161a");                      // porte vitrée
-    g("b", 0.15, 1.15, 0.302, 0.07, 0.16, 0.01, "#5d6368");                       // commandes
-  };
-  // poubelles de tri (noire = déchets, jaune = recyclage)
-  const sortBin = (c) => (g) => {
-    g("b", 0, 0.375, 0, 0.46, 0.75, 0.4, "#a3a5a7");
-    g("b", 0, 0.76, 0, 0.4, 0.03, 0.3, "#2a2c2f");                                // dessus
-    g("b", 0, 0.5, 0.205, 0.36, 0.5, 0.012, c);                                   // face colorée
-    g("b", 0, 0.25, 0.212, 0.3, 0.2, 0.01, "#202225");                            // fenêtre du bas
-    g("b", 0, 0.52, 0.212, 0.3, 0.2, 0.01, "#202225");                            // fenêtre du haut
-    [-0.13, 0.13].forEach((x) => g("b", x, 0.68, 0.212, 0.06, 0.06, 0.01, "#c9242b")); // pictos de danger
-  };
-  // table haute blanche à plateau bois clair, avec trois chaises retournées posées dessus (pieds en l'air)
-  const chairTable = (g) => {
-    g("b", 0, 1.0, 0, 1.6, 0.04, 0.45, "#e2c9a0");
-    [-0.72, 0.72].forEach((x) => [-0.17, 0.17].forEach((z) => g("c", x, 0.5, z, 0.04, 1.0, 0.04, "#f2f2f0")));
-    [-0.72, 0.72].forEach((x) => g("b", x, 0.2, 0, 0.03, 0.03, 0.34, "#f2f2f0"));
-    [-0.52, 0, 0.52].forEach((x) => {
-      g("b", x, 1.06, 0.02, 0.38, 0.03, 0.36, "#e0bd8c");                         // assise en bois
-      g("b", x, 1.18, -0.2, 0.38, 0.24, 0.03, "#e0bd8c", 0, -0.15);               // dossier, côté vitre
-      [[-0.16, -0.15], [0.16, -0.15], [-0.16, 0.17], [0.16, 0.17]].forEach(([a, b]) =>
-        g("c", x + a * 1.1, 1.5, 0.02 + b * 1.1, 0.025, 0.88, 0.025, "#f2f2f0", 0, -b * 0.12, a * 0.12));
-      g("b", x, 1.85, 0.02, 0.36, 0.02, 0.02, "#f2f2f0");                         // barre entre les pieds
-    });
+    g("b", 0, 1.2, 0.26, 0.46, 0.16, 0.01, "#2a2d31");
   };
   const vendingMachine = (g) => {
     g("b", 0, 0.98, 0, 1.05, 1.96, 0.8, "#2c3036");
@@ -511,12 +522,6 @@
     g("c", 0.35, 1.7, 0, 0.26, 0.5, 0.26, "#e0661c", 0, 0, Math.PI / 2 - 0.5);
     g("c", 0.8, 1.55, 0, 0.18, 0.32, 0.18, "#b9bfc4", 0, 0, -0.6);
   };
-  const engine = (g) => { // moteur sur son support
-    [-0.45, 0.45].forEach((x) => [-0.3, 0.3].forEach((z) => g("b", x, 0.4, z, 0.06, 0.8, 0.06, "#17181a")));
-    g("b", 0, 0.8, 0, 1.0, 0.05, 0.7, "#17181a");
-    g("b", 0, 1.05, 0, 0.8, 0.45, 0.5, "#4a4036"); g("b", 0, 1.4, 0, 0.5, 0.25, 0.35, "#2f2c29");
-    [-0.25, 0, 0.25].forEach((x) => g("c", x, 1.6, 0, 0.1, 0.16, 0.1, "#9a9ea2"));
-  };
   const hallNpcBin = (g) => { g("b", 0, 0.5, 0, 0.55, 1.0, 0.42, "#2b2d30"); g("b", 0, 0.8, 0.23, 0.32, 0.18, 0.01, "#222"); };
 
   // cafétéria : tables rondes dans l'atrium (le carré de l'escalier et du monte-charge reste libre)
@@ -525,9 +530,8 @@
   [525, 548, 571].forEach((py) => item(211.6, py, 90, 1.6, 1.4, highTable));
   // coin salon violet / vert anis : derrière le monte-charge, au nord de l'escalier
   item(270, 556, 0, 3.0, 3.1, lounge);
-  // bras robotisé et moteur : sous la volée haute de l'escalier, entre l'escalier et le monte-charge
-  item(341.75, 576, 180, 1.0, 0.8, robotArm);
-  item(341.75, 560, 0, 1.0, 0.8, engine);
+  // bras robotisé : sous la volée haute de l'escalier
+  item(349, 530, 180, 1.0, 0.8, robotArm);   // devant la colonne (côté sud), sous la 1re volée / le palier
   // distributeurs contre le mur sud du hall (y = 716), tournés vers le nord, en face de l'escalier
   item(362, 710.5, 180, 1.1, 0.8, vendingMachine);
   item(385, 711.5, 180, 0.7, 0.6, coffeeMachine);
@@ -535,12 +539,8 @@
   item(410, 710.5, 180, 1.5, 0.85, picard);
   // casiers (dessinés dans app.js) : simple obstacle sur le rectangle bleu, côté sud du mur y = 716
   item(395, 721, 0, 4.9, 0.5, () => {});
-  // Pelv'House, côté atrium, le long de la vitre (en partant de la porte vers le sud) :
-  // deux grosses poubelles à micro-ondes, deux poubelles de tri (noire, jaune), puis la table haute aux chaises retournées
-  [517, 526].forEach((py) => item(422.8, py, -90, 0.62, 0.5, bigBin));
-  item(423.2, 535, -90, 0.46, 0.4, sortBin("#1b1c1e"));
-  item(423.2, 542, -90, 0.46, 0.4, sortBin("#e2a61c"));
-  item(423, 560, -90, 1.6, 0.45, chairTable);
+  // Pelv'House : deux grosses poubelles à droite de la porte
+  [517, 526].forEach((py) => item(422.8, py, -90, 0.5, 0.62, bigBin));
   // bureau d'accueil du secrétariat (dessiné dans app.js) : simple obstacle
   item(300, 168, 0, 4.2, 1.2, () => {});
   // poubelles à côté de la porte de l'amphi
@@ -561,6 +561,7 @@
   solidRect((TOWER[0] + TOWER[2]) / 2, (TOWER[1] + TOWER[3]) / 2, X(TOWER[2]) - X(TOWER[0]), Z(TOWER[3]) - Z(TOWER[1]));
   TREES.forEach((t) => solidRect(t.x, t.y, t.w + 0.1, t.d + 0.1));
   COLUMNS.forEach(([x, y]) => seg(x, y, x, y, 0.3));
+  BCOLS.forEach(([x, y]) => seg(x, y, x, y, 0.3));
   furniture.forEach((f) => solidRect(...f));
 
   function push(p) {
