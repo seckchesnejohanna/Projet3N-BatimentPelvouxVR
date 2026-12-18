@@ -10,11 +10,13 @@
   const X0 = 10, X1 = 631, Y0 = 20, Y1 = 843;   // enveloppe du bâtiment
   const SIZE = [(X1 - X0) * KX, (Y1 - Y0) * KY];
   // H1 : plafond du rez-de-chaussée (sous la dalle de l'étage) ; UP : sol fini de l'étage ; H : sous la verrière (mesuré sur les photos : les colonnes font ~4,4 m)
-  const H1 = 4.3, UP = 4.7, H = 8.5, T = 0.18, DOOR_H = 2.4, R = 0.28;
+  const H1 = 5.2, UP = 5.6, H = 9.4, T = 0.18, DOOR_H = 2.4, R = 0.28;
   const TEAL = "#2a9aa6", RAIL = "#12717c", WOOD = "#9a5a26", WHITE = "#e6e1d8", GREY = "#8b9097";
   const ATR = [212, 200, 426, 715];             // atrium central (ouvert sur 2 niveaux)
-  const BR = { y: 456, w: 2.0 };                // passerelle est-ouest du premier étage, posée sur les colonnes (230,444) et (418,440) : bord sud (px carte) et largeur (m)
-  const ST = { n1: 19, n2: 8, LD: 2.6, HL: 3.3 }; // grand escalier : marches de la 1re volée, de la 2de, longueur et hauteur du palier plat (m)
+  // passerelle est-ouest du premier étage, posée sur les colonnes (230,444) et (418,440) : largeur = celle du couloir vers le hall B ; y = bord sud (px carte), centrée sur la ligne des colonnes (y = 442)
+  const BR = { w: 3.0, y: 442 + 1.5 / KY };
+  // grand escalier : 32 marches en tout ; la 17e est le début du palier plat, la 32e est le sol de l'étage (contremarche = UP / 32)
+  const ST = { n1: 17, n2: 15, LD: 2.6, HL: (UP * 17) / 32 };
 
   const rect = (x1, y1, x2, y2) => [[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]];
   const poly = (...p) => [...p, p[0]];
@@ -106,7 +108,7 @@
   ];
   const MC = [265, 582, 309, 630];                              // monte-charge (carré rose de la carte)
   const TOWER = [590, 614, 628, 641];                          // tour d'escalier en acier (angle sud-est)
-  const COLUMNS = [[230, 444, UP - 0.32], [230, 652, UP - 0.32], [418, 440, UP - 0.32], [418, 652, UP - 0.32]]; // [x, y, hauteur] : elles s'arrêtent sous la dalle de l'étage
+  const COLUMNS = [[230, 444, UP - 0.6], [230, 652, H1], [418, 440, UP - 0.6], [418, 652, H1]]; // [x, y, hauteur] : elles s'arrêtent sous la dalle de l'étage
   // colonnes rondes portant la passerelle (près de Bx30 et de Pelv'House) et la 1re partie du grand escalier (près du bras robot)
   const BCOLS = (() => { // colonne sous le palier plat du grand escalier
     const len = (634 - BR.y) * KY, t = (len - ST.LD) / (ST.n1 + ST.n2);
@@ -247,9 +249,8 @@
   // ---- Passerelle du premier étage : traverse le hall d'est en ouest, entre les deux vides, et reçoit le grand escalier ----
   {
     const xa = X(ATR[0]) + 1.3, xb = X(ATR[2]) - 1.3, zs = Z(BR.y), zc = zs - BR.w / 2, cxm = (xa + xb) / 2, Lw = xb - xa;
-    box(cxm, UP - 0.16, zc, Lw, 0.32, BR.w, WHITE);
+    box(cxm, UP - 0.3, zc, Lw, 0.6, BR.w, WHITE);               // dalle épaisse de la passerelle
     box(cxm, UP + 0.008, zc, Lw, 0.012, 0.3, TEAL);
-    box(cxm, UP - 0.5, zc, Lw, 0.3, 0.4, "#e8e8e3");
     const guard = (z, a, b) => {
       const l = b - a, mid = (a + b) / 2;
       if (l <= 0.05) return;
@@ -531,7 +532,7 @@
   // coin salon violet / vert anis : derrière le monte-charge, au nord de l'escalier
   item(270, 556, 0, 3.0, 3.1, lounge);
   // bras robotisé : sous la volée haute de l'escalier
-  item(349, 530, 180, 1.0, 0.8, robotArm);   // devant la colonne (côté sud), sous la 1re volée / le palier
+  item(349, 554, 180, 1.0, 0.8, robotArm);   // devant la colonne (côté sud), sous la 1re volée / le palier
   // distributeurs contre le mur sud du hall (y = 716), tournés vers le nord, en face de l'escalier
   item(362, 710.5, 180, 1.1, 0.8, vendingMachine);
   item(385, 711.5, 180, 0.7, 0.6, coffeeMachine);
@@ -657,7 +658,7 @@
   }
 
   const sets = { hall };
-  const HallB = { KX, KY, X, Z, PX, PY, SIZE, H, DOORS, LABELS, ROOMS, TREES, MC, COLUMNS, sets, boxes: hall, leaves, solids, collide, blocked, paintFloor, layout, SIGNS };
+  const HallB = { KX, KY, X, Z, PX, PY, SIZE, H, UP, BR, DOORS, LABELS, ROOMS, TREES, MC, COLUMNS, sets, boxes: hall, leaves, solids, collide, blocked, paintFloor, layout, SIGNS };
 
   // ---- Composants A-Frame ----
   if (root.AFRAME) {
