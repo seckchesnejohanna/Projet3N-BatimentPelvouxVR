@@ -36,7 +36,7 @@ easyrtc.events.on("roomLeave", (connectionObj, roomName, callback) => {
 // ---- Routes ----
 const sendFile = (file) => (req, res) => res.sendFile(path.join(__dirname, file));
 app.get("/", sendFile("index.html"));
-for (const f of ["admin.html", "login.js", "avatar.js", "suivi.js", "app.js", "hall-a.js", "hall-b.js", "qr.html", "qcm.json"])
+for (const f of ["admin.html", "login.js", "avatar.js", "suivi.js", "app.js", "hall-a.js", "hall-b.js", "hall-b-etage.js", "qr.html", "qcm.json"])
   app.get(`/${f}`, sendFile(f));
 // scenario.json (semaine 1, mercredi), scenario-s2.json (semaine 2)...
 // et scenario-s1-lundi.json, scenario-s1-mardi.json... (jours de la semaine 1)

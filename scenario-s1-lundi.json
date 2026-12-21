@@ -22,8 +22,8 @@
   "chain": [["missionDone", "done"], ["welcomeSeen", "after"], ["screenOn", "screen"], ["tutoDone", "explore"]],
   "ambient": [
     {
-      "room": "hall-b", "label": "secretaire", "model": "/assets/pnj-secretaire.glb",
-      "pos": [-1.58, -0.5, -20.47], "rotY": 0, "height": 0.004, "color": "#8a2f3a", "name": "Secrétaire",
+      "room": "secretariat", "label": "secretaire", "model": "/assets/pnj-secretaire.glb",
+      "pos": [2.47, -0.065, 2.6], "rotY": -90, "scale": 1, "color": "#8a2f3a", "name": "Secrétaire",
       "lines": [
         "Secrétariat pédagogique, bonjour !",
         "Bienvenue au bâtiment Pelvoux. Prenez le temps de faire le tour des halls."

@@ -37,7 +37,7 @@
   ];
 
   const door = (x, y, o, hinge, side, color = TEAL, w = 18) => ({ x, y, o, hinge, side, w, color, kind: "room" });
-  const dbl = (x, y, o, w, side, kind) => ({ x, y, o, w, side, kind, color: kind === "inner" ? "#2ca265" : GREY, double: true });
+  const dbl = (x, y, o, w, side, kind) => ({ x, y, o, w, side, kind, color: kind === "inner" ? "#2a9aa6" : GREY, double: true });
   const DOORS = [
     door(110,89.5,"h",1,-1), door(80.3,111,"v",-1,-1), door(142.5,114,"v",-1,-1), door(109,180,"h",1,-1,TEAL),
     door(149.3,180,"h",1,-1,TEAL), door(189,180,"h",1,-1,TEAL),                 // toilettes
@@ -536,8 +536,8 @@
   };
   item(367.8, 425, -90, 0.55, 0.42, bin("#e2a61c"));
   item(367.8, 463, -90, 0.55, 0.42, bin("#2b2d30"));
-  item(205.8, 384, 90, 0.55, 0.42, bin("#2b2d30"));
-  item(205.8, 392, 90, 0.55, 0.42, bin("#e2a61c"));
+  item(205.8, 384, 90, 0.55, 0.42, bin("#e2a61c"));
+  item(205.8, 392, 90, 0.55, 0.42, bin("#2b2d30"));
   item(199.5, 355, -90, 0.55, 0.42, bin("#2b2d30")); // hall ouest
   item(199.5, 362.5, -90, 0.55, 0.42, bin("#e2a61c"));
   // meubles rouges à micro-ondes
@@ -576,8 +576,8 @@
     g("s", 0, 1.05, 0, 0.8, 0.8, 0.8, "#c9cdd1");
   });
   // écran d'affichage au-dessus du couloir est
-  box(X(370) - 0.12, 3.2, Z(340), 0.08, 0.75, 1.35, "#17191c");
-  box(X(370) - 0.165, 3.2, Z(340), 0.01, 0.65, 1.25, "#6fc3d6");
+  box(X(329) - 0.12, 3.2, Z(180), 1.35, 0.75, 0.08, "#17191c");
+  box(X(329) - 0.145, 3.2, Z(180), 1.23, 0.65, 0.1, "#6fc3d6");  
 
   // ---- Hall ouest (derrière les portes du milieu) ----
   // véhicule prototype tubulaire contre le mur sud

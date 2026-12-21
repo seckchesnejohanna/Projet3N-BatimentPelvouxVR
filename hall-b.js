@@ -62,7 +62,7 @@
     D(39,20,"h",22,[39,50],GREY,"closed"), D(631,33,"v",22,[660,33],GREY,"closed"), D(631,827,"v",23,[660,827],GREY,"closed"),
     DD(301,843,"h",48,[301,870],GREY,"closed"), DD(351,843,"h",48,[351,870],GREY,"closed"),
     // secrétariats et bureaux du nord
-    D(188,98,"h",24,[188,70]), D(303,193,"h",23,[303,170]), D(355,193,"h",23,[355,170]), D(330,38,"v",21,[350,38]), D(213,60,"v",21,[235,60]),
+    D(188,98,"h",24,[188,70]), D(303,193,"h",23,[303,170],TEAL,"closed"), D(355,193,"h",23,[355,170]), D(330,38,"v",21,[350,38]), D(213,60,"v",21,[235,60]),
     D(520,33,"v",22,[540,33]), D(540,146,"h",20,[540,125]),
     D(501.5,157,Math.atan2(-22,31),32,[490,120]), D(573.5,167.5,Math.atan2(22,31),30,[600,140]), D(486,189,"v",18,[505,189]),
     // bibliothèque
@@ -96,7 +96,7 @@
   const TREES = [
     { x: 280, y: 265, w: 3.1, d: 2.9, kind: "bamboo", seed: 11 },
     { x: 356, y: 321, w: 3.1, d: 2.9, kind: "palm", seed: 23 },
-    { x: 280, y: 501, w: 3.1, d: 2.9, kind: "bamboo", seed: 37 },
+    { x: 280, y: 501, w: 3.1, d: 2.9, kind: "palm", seed: 37 },
   ];
   // Escaliers (rectangles bordeaux de la carte) : emprise, sens de montée, côté de la passerelle, mur rejoint.
   // dir : 1 = on monte vers le bas de la carte (flèche ↓), -1 = vers le haut (flèche ↑).
@@ -475,23 +475,108 @@
       [-0.19, 0.19].forEach((s) => [-0.19, 0.19].forEach((t) => g("c", cx + s * Math.cos(ry) - t * Math.sin(ry), 0.22, cz - s * Math.sin(ry) - t * Math.cos(ry), 0.04, 0.44, 0.04, "#23503f")));
     }
   };
-  // coin salon : fauteuils coque violets et vert anis autour d'une table basse
-  const shell = (g, x, z, a, c) => {
-    const ry = -a - Math.PI / 2;
-    g("b", x, 0.3, z, 0.62, 0.34, 0.6, c, ry);
-    g("b", x + Math.cos(a) * 0.3, 0.62, z + Math.sin(a) * 0.3, 0.64, 0.6, 0.12, c, ry);
-    [-1, 1].forEach((s) => g("b", x - s * 0.3 * Math.sin(a) * -1, 0.5, z + s * 0.3 * Math.cos(a) * -1 * -1, 0.1, 0.4, 0.55, c, ry));
+  // ---- Coins repas : table grise à pieds chromés, fauteuils coques violets, verts et gris (d'après photos) ----
+  // Formes sur mesure : listes de triangles réutilisées par tous les meubles (repère local, avant = +z)
+  const MESHES = {};
+  // solide convexe reliant deux contours de même nombre de points (dessous / dessus), faces vers l'extérieur
+  const solid = (out, lo, hi) => {
+    const n = lo.length, tris = [];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; tris.push([lo[i], lo[j], hi[j]], [lo[i], hi[j], hi[i]]); }
+    for (let i = 1; i < n - 1; i++) tris.push([lo[0], lo[i + 1], lo[i]], [hi[0], hi[i], hi[i + 1]]);
+    const vol = tris.reduce((v, [a, b, c]) => v + a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]), 0);
+    tris.forEach(([a, b, c]) => out.push(...a, ...(vol < 0 ? c : b), ...(vol < 0 ? b : c)));
   };
-  const lounge = (g) => {
-    g("b", 0, 0.38, 0, 0.9, 0.04, 0.9, "#d9dbdc"); g("c", 0, 0.19, 0, 0.1, 0.38, 0.1, "#a9abad");
-    [[-0.9, -0.2, Math.PI, "#7a2f86"], [0.9, 0.1, 0, "#7a2f86"], [0.1, 1.0, -Math.PI / 2, "#9bc23a"], [-0.2, -1.0, Math.PI / 2, "#9bc23a"],
-     [-1.1, 1.1, -2.4, "#7a2f86"], [1.1, -1.0, 0.7, "#9bc23a"]].forEach(([x, z, a, c]) => shell(g, x, z, a, c));
+  const arc = (cx, cz, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / n;
+    return [cx + r * Math.cos(a), cz + r * Math.sin(a)];
+  });
+  // rectangle arrondi en plan : demi-largeur hw, de z0 (arrière, rayon rb) à z1 (avant, rayon rf)
+  const rounded = (hw, z0, z1, rb, rf, y) => [
+    ...arc(hw - rf, z1 - rf, rf, Math.PI / 2, 0), ...arc(hw - rb, z0 + rb, rb, 0, -Math.PI / 2),
+    ...arc(-hw + rb, z0 + rb, rb, -Math.PI / 2, -Math.PI), ...arc(-hw + rf, z1 - rf, rf, Math.PI, Math.PI / 2),
+  ].map(([x, z]) => [x, y, z]);
+  // fauteuil coque de demi-largeur a : socle galbé, joues avant pleines, dossier en U ajouré
+  const shellMesh = (a) => {
+    const out = [], T0 = 0.05;
+    solid(out, rounded(a, -0.31, 0.31, 0.14, 0.03, 0), rounded(a - 0.01, -0.25, 0.305, 0.12, 0.03, 0.25));
+    solid(out, rounded(a - 0.01, -0.25, 0.305, 0.12, 0.03, 0.25), rounded(a - 0.005, -0.275, 0.305, 0.13, 0.03, 0.44));
+    // joues : de l'assise à l'accoudoir, coin avant arrondi (la fente latérale reste ouverte derrière elles)
+    const cheek = [[0.11, 0.43], [0.31, 0.43], ...arc(0.235, 0.655, 0.075, 0, Math.PI / 2), [0.11, 0.73]];
+    [[-a, -a + T0], [a - T0, a]].forEach(([x0, x1]) => solid(out, cheek.map(([z, y]) => [x0, y, z]), cheek.map(([z, y]) => [x1, y, z])));
+    // bandeau accoudoirs + dossier : contour extérieur et intérieur découpés en segments
+    const path = (hw, zb, r) => [[hw, 0.12], ...arc(hw - r, zb + r, r, 0, -Math.PI / 2, 7), ...arc(-hw + r, zb + r, r, -Math.PI / 2, -Math.PI, 7), [-hw, 0.12]];
+    const oLo = path(a, -0.3, 0.15), iLo = path(a - T0, -0.3 + T0, 0.11);
+    const oHi = path(a + 0.008, -0.325, 0.16), iHi = path(a - T0 + 0.008, -0.325 + T0, 0.12);
+    const at = (p, y) => [p[0], y, p[1]];
+    for (let i = 0; i < oLo.length - 1; i++)
+      solid(out, [at(oLo[i], 0.56), at(oLo[i + 1], 0.56), at(iLo[i + 1], 0.56), at(iLo[i], 0.56)],
+                 [at(oHi[i], 0.73), at(oHi[i + 1], 0.73), at(iHi[i + 1], 0.73), at(iHi[i], 0.73)]);
+    return out;
   };
-  // grandes poubelles grises à porte rouge (devant Pelv'House)
+  MESHES.chair = shellMesh(0.33);
+  MESHES.sofa = shellMesh(0.62);
+  MESHES.top = []; // plateau 1,15 x 0,72 m à coins adoucis
+  solid(MESHES.top, rounded(0.575, -0.36, 0.36, 0.035, 0.035, 0.715), rounded(0.575, -0.36, 0.36, 0.035, 0.035, 0.76));
+  MESHES.foot = []; // patin chromé : deux branches effilées posées au sol
+  [-1, 1].forEach((e) => solid(MESHES.foot,
+    [[-0.045, 0, 0], [0.045, 0, 0], [0.028, 0, e * 0.3], [-0.028, 0, e * 0.3]],
+    [[-0.035, 0.07, 0], [0.035, 0.07, 0], [0.022, 0.03, e * 0.3], [-0.022, 0.03, e * 0.3]]));
+
+  const PLUM = "#7d2b76", LIME = "#a3b51f", SLATE = "#4b5257";
+  const SEAM = { [PLUM]: "#5e1f59", [LIME]: "#7e8c16", [SLATE]: "#34393d" }; // rainure au dos
+  const table = (g) => {
+    g("top", 0, 0, 0, 1, 1, 1, "#b7bcbd");
+    g("b", 0, 0.705, 0, 0.82, 0.025, 0.05, "#c9ced3");                       // traverse sous le plateau
+    [-0.38, 0.38].forEach((x) => {
+      g("c", x, 0.37, 0, 0.065, 0.68, 0.065, "#c9ced3");
+      g("c", x, 0.05, 0, 0.12, 0.1, 0.12, "#aeb4ba");
+      g("foot", x, 0, 0, 1, 1, 1, "#aeb4ba");
+    });
+  };
+  const seat = (mesh, c) => (g) => {
+    g(mesh, 0, 0, 0, 1, 1, 1, c);
+    g("b", 0, 0.645, -0.317, 0.012, 0.172, 0.006, SEAM[c], 0, -0.14);
+    g("b", 0, 0.125, -0.283, 0.012, 0.27, 0.006, SEAM[c], 0, 0.235);
+  };
+  // groupe centré en (cx, cz) mètres ; sièges : [dx, dz, rotation en degrés, couleur, "sofa" éventuel]
+  // chaque meuble a sa propre emprise de collision : on peut circuler entre les sièges
+  const dining = (cx, cz, seats) => {
+    const put = (x, z, deg, w, d, draw) => item(PX(x), PY(z), deg, w, d, draw);
+    put(cx, cz, 0, 1.15, 0.72, table);
+    seats.forEach(([dx, dz, deg, c, kind = "chair"]) => put(cx + dx, cz + dz, deg, kind === "sofa" ? 1.24 : 0.66, 0.62, seat(kind, c)));
+  };
+
+  // grandes poubelles grises à porte rouge, avec un micro-ondes dans la niche du haut (devant Pelv'House)
   const bigBin = (g) => {
     g("b", 0, 0.68, 0, 0.62, 1.36, 0.5, "#8d9195");
     g("b", 0, 0.34, 0.255, 0.5, 0.62, 0.02, "#c9242b"); g("b", 0, 0.9, 0.255, 0.5, 0.2, 0.02, "#c9242b");
-    g("b", 0, 1.2, 0.26, 0.46, 0.16, 0.01, "#2a2d31");
+    g("b", -0.2, 0.42, 0.275, 0.025, 0.2, 0.03, "#c9cdd1");                      // poignée inox
+    g("b", 0, 1.17, 0.256, 0.5, 0.3, 0.01, "#1c1e21");                            // niche
+    g("b", 0, 1.15, 0.17, 0.42, 0.22, 0.26, "#8d9195");                           // micro-ondes
+    g("b", -0.05, 1.15, 0.302, 0.27, 0.16, 0.01, "#14161a");                      // porte vitrée
+    g("b", 0.15, 1.15, 0.302, 0.07, 0.16, 0.01, "#5d6368");                       // commandes
+  };
+  // poubelles de tri (noire = déchets, jaune = recyclage)
+  const sortBin = (c) => (g) => {
+    g("b", 0, 0.375, 0, 0.46, 0.75, 0.4, "#a3a5a7");
+    g("b", 0, 0.76, 0, 0.4, 0.03, 0.3, "#2a2c2f");                                // dessus
+    g("b", 0, 0.5, 0.205, 0.36, 0.5, 0.012, c);                                   // face colorée
+    g("b", 0, 0.25, 0.212, 0.3, 0.2, 0.01, "#202225");                            // fenêtre du bas
+    g("b", 0, 0.52, 0.212, 0.3, 0.2, 0.01, "#202225");                            // fenêtre du haut
+    [-0.13, 0.13].forEach((x) => g("b", x, 0.68, 0.212, 0.06, 0.06, 0.01, "#c9242b")); // pictos de danger
+  };
+  // table haute blanche à plateau bois clair, avec trois chaises retournées posées dessus (pieds en l'air)
+  const chairTable = (g) => {
+    g("b", 0, 1.0, 0, 1.6, 0.04, 0.45, "#e2c9a0");
+    [-0.72, 0.72].forEach((x) => [-0.17, 0.17].forEach((z) => g("c", x, 0.5, z, 0.04, 1.0, 0.04, "#f2f2f0")));
+    [-0.72, 0.72].forEach((x) => g("b", x, 0.2, 0, 0.03, 0.03, 0.34, "#f2f2f0"));
+    [-0.52, 0, 0.52].forEach((x) => {
+      g("b", x, 1.06, 0.02, 0.38, 0.03, 0.36, "#e0bd8c");                         // assise en bois
+      g("b", x, 1.18, -0.2, 0.38, 0.24, 0.03, "#e0bd8c", 0, -0.15);               // dossier, côté vitre
+      [[-0.16, -0.15], [0.16, -0.15], [-0.16, 0.17], [0.16, 0.17]].forEach(([a, b]) =>
+        g("c", x + a * 1.1, 1.5, 0.02 + b * 1.1, 0.025, 0.88, 0.025, "#f2f2f0", 0, -b * 0.12, a * 0.12));
+      g("b", x, 1.85, 0.02, 0.36, 0.02, 0.02, "#f2f2f0");                         // barre entre les pieds
+    });
   };
   const vendingMachine = (g) => {
     g("b", 0, 0.98, 0, 1.05, 1.96, 0.8, "#2c3036");
@@ -529,19 +614,29 @@
   [[322, 262], [393, 262], [402, 365], [252, 345]].forEach(([px, py]) => item(px, py, 0, 2.7, 2.7, roundTable));
   // trois tables hautes contre la vitre de Bx30, avec deux grands tabourets chacune (face à l'est)
   [525, 548, 571].forEach((py) => item(211.6, py, 90, 1.6, 1.4, highTable));
-  // coin salon violet / vert anis : derrière le monte-charge, au nord de l'escalier
-  item(270, 556, 0, 3.0, 3.1, lounge);
+  // 4 coins repas (emplacements entourés en rouge sur la capture)
+  // entre le monte-charge et le palmier : banquette grise côté monte-charge
+  dining(-2.55, 8.6, [[0, 0.72, 180, SLATE, "sofa"], [-0.3, -0.7, 8, LIME], [0.33, -0.72, -10, PLUM], [0.96, 0.05, -90, LIME]]);
+  // derrière le palmier : fauteuils violets
+  dining(-3.35, 1.05, [[-0.36, -0.7, 4, PLUM], [0.38, -0.72, -8, PLUM], [-0.36, 0.71, 176, PLUM], [0.37, 0.69, 188, PLUM], [-0.95, 0.02, 90, PLUM]]);
+  // seconde rangée : derrière la colonne du grand escalier (au nord du bras robot), un peu à l'est, l'un derrière l'autre
+  dining(3.3, 6.45, [[-0.95, 0, 90, PLUM], [0.95, 0.03, -92, PLUM], [0.02, -0.71, 5, SLATE], [-0.03, 0.7, 180, SLATE]]);
+  dining(3.3, 3.95, [[-0.36, -0.7, -6, LIME], [0.37, -0.71, 7, SLATE], [-0.35, 0.71, 184, PLUM], [0.36, 0.7, 171, LIME]]);
   // bras robotisé : sous la volée haute de l'escalier
   item(349, 554, 180, 1.0, 0.8, robotArm);   // devant la colonne (côté sud), sous la 1re volée / le palier
   // distributeurs contre le mur sud du hall (y = 716), tournés vers le nord, en face de l'escalier
-  item(362, 710.5, 180, 1.1, 0.8, vendingMachine);
-  item(385, 711.5, 180, 0.7, 0.6, coffeeMachine);
-  item(395.5, 712, 180, 0.4, 0.35, trashBin);
-  item(410, 710.5, 180, 1.5, 0.85, picard);
+  item(410, 710.5, 180, 1.1, 0.8, vendingMachine);
+  item(395.5, 711.5, 180, 0.7, 0.6, coffeeMachine);
+  item(383, 712, 180, 0.4, 0.35, trashBin);
+  item(362, 710.5, 180, 1.5, 0.85, picard);
   // casiers (dessinés dans app.js) : simple obstacle sur le rectangle bleu, côté sud du mur y = 716
   item(395, 721, 0, 4.9, 0.5, () => {});
-  // Pelv'House : deux grosses poubelles à droite de la porte
-  [517, 526].forEach((py) => item(422.8, py, -90, 0.5, 0.62, bigBin));
+  // Pelv'House, côté atrium, le long de la vitre (en partant de la porte vers le sud) :
+  // deux grosses poubelles à micro-ondes, deux poubelles de tri (noire, jaune), puis la table haute aux chaises retournées
+  [546, 554].forEach((py) => item(422.8, py, -90, 0.62, 0.5, bigBin));
+  item(423.2, 563, -90, 0.46, 0.4, sortBin("#1b1c1e"));
+  item(423.2, 570, -90, 0.46, 0.4, sortBin("#e2a61c"));
+  item(423, 585, -90, 1.6, 0.45, chairTable);
   // bureau d'accueil du secrétariat (dessiné dans app.js) : simple obstacle
   item(300, 168, 0, 4.2, 1.2, () => {});
   // poubelles à côté de la porte de l'amphi
@@ -651,6 +746,7 @@
           doors: [
             to("hall-a", X(X0) + 0.04, Z(408), 90, 3.4),
             { ...to("salle-info", X(190.5), Z(716), 180, 1.55, null, "codeOk"), spawnDist: 1.1 },
+            { ...to("secretariat", X(303), Z(193), 0, 1.67), spawnDist: 1.1 },
           ],
         });
     });
@@ -658,7 +754,7 @@
   }
 
   const sets = { hall };
-  const HallB = { KX, KY, X, Z, PX, PY, SIZE, H, UP, BR, DOORS, LABELS, ROOMS, TREES, MC, COLUMNS, sets, boxes: hall, leaves, solids, collide, blocked, paintFloor, layout, SIGNS };
+  const HallB = { KX, KY, X, Z, PX, PY, SIZE, H, UP, BR, DOORS, LABELS, ROOMS, TREES, MC, COLUMNS, sets, boxes: hall, meshes: MESHES, leaves, solids, collide, blocked, paintFloor, layout, SIGNS };
 
   // ---- Composants A-Frame ----
   if (root.AFRAME) {
@@ -671,6 +767,12 @@
           c: new THREE.CylinderGeometry(0.5, 0.5, 1, 14).toNonIndexed(),
           s: new THREE.SphereGeometry(0.5, 16, 12).toNonIndexed(),
         };
+        Object.entries(MESHES).forEach(([name, pts]) => {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+          geo.computeVertexNormals(); // non indexé : faces nettes
+          units[name] = geo;
+        });
         const groups = {};
         const m = new THREE.Matrix4(), nm = new THREE.Matrix3(), q = new THREE.Quaternion(), e = new THREE.Euler();
         const v = new THREE.Vector3(), s = new THREE.Vector3();

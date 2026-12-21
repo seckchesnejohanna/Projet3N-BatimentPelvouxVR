@@ -146,8 +146,7 @@
   // ---- Salle informatique : collisions relevées sur salle-info.glb (7 m × 10 m, centré sur l'origine) ----
   // Boîtes [centre x, centre z, demi-longueur x, demi-longueur z, angle] : l'axe local x est (cos a, sin a) dans le plan x-z.
   // Murs : l'épaisseur est pleine, y compris à l'emplacement des portes (on en sort par le clic sur la porte, pas à pied).
-  const SalleInfo = (() => {
-    const R = 0.28; // rayon du joueur (comme les halls)
+  const SALLE_INFO_BOXES = (() => {
     const WALLS = [
       [-3.575, 0, 0.075, 5, 0], [3.575, -1.605, 0.075, 3.5, 0], [-1.062, 5, 2.5, 0.075, 0], [0, -5, 3.5, 0.075, 0],
       [2.455, 3.462, 2.25, 0.075, -0.9599], // mur en biais de l'angle sud-est
@@ -157,11 +156,17 @@
       [-2.997, -4.038], [-2.997, -2.501], [-2.997, -0.966], [-2.997, 0.578], [-2.997, 2.114]];
     const CHAIRS = [[-0.158, 1.492], [-0.158, 0.704], [-0.158, -0.572], [-0.158, -2.264], [-0.158, -4.04], [1.894, -4.04], [1.894, -2.391], [1.894, -0.623],
       [1.894, 0.783], [1.894, 1.538], [-2.405, -4.04], [-2.405, -2.586], [-2.405, -1.014], [-2.405, 0.604], [-2.405, 2.037]];
-    const boxes = [
+    return [
       ...WALLS,
       ...TABLES.map(([x, z]) => [x, z, 0.45, 0.85, 0]),
       ...CHAIRS.map(([x, z]) => [x, z, 0.21, 0.21, 0]),
-    ].map(([cx, cz, hx, hz, a]) => ({ cx, cz, hx, hz, c: Math.cos(a), s: Math.sin(a) }));
+    ];
+  })();
+
+  // Collisions génériques d'une salle modélisée en GLB : liste de boîtes [cx, cz, demi-x, demi-z, angle (rad, facultatif)]
+  const makeCollider = (list) => {
+    const R = 0.28; // rayon du joueur (comme les halls)
+    const boxes = list.map(([cx, cz, hx, hz, a = 0]) => ({ cx, cz, hx, hz, c: Math.cos(a), s: Math.sin(a) }));
 
     // Repousse le point p hors de chaque boîte (cercle de rayon R contre rectangle orienté)
     function push(p) {
@@ -188,8 +193,21 @@
       return p;
     }
     return { collide, boxes };
-  })();
+  };
+  const SalleInfo = makeCollider(SALLE_INFO_BOXES);
   window.SalleInfo = SalleInfo;
+
+  // ---- Secrétariat pédagogique : collisions relevées sur salle-secretariat.glb (7 m × 12 m, centré sur l'origine) ----
+  // Entrée vitrée au sud (x 1,3 à 2,3) : c'est le portail vers le hall B (on sort par le clic sur la porte). Les deux portes latérales du nord sont décoratives.
+  window.Secretariat = makeCollider([
+    [-3.45, 0, 0.05, 6], [3.45, 0, 0.05, 6], [0, -5.95, 3.5, 0.05], [-1.1, 5.95, 2.4, 0.05], [2.9, 5.95, 0.6, 0.05], [1.8, 5.95, 0.5, 0.05], // murs + remplissage de la porte d'entrée
+    [1.65, 2.8, 0.4, 1.2], [1.65, 4, 0.4, 0.4], [2.45, 4, 0.8, 0.4],         // bureau 1 (plateau, arrondi, retour)
+    [-1.65, 0.5, 0.4, 1.2], [-1.65, 1.7, 0.4, 0.4], [-2.45, 1.7, 0.8, 0.4],   // bureau 2
+    [1.65, -2.4, 0.4, 1.2], [1.65, -1.2, 0.4, 0.4], [2.45, -1.2, 0.8, 0.4],   // bureau 3
+    [0, -5.6, 0.55, 0.3], [-3.1, -3.5, 0.3, 0.55], [3.1, 0.4, 0.3, 0.55], [-3.1, 3.1, 0.3, 0.55], // armoires 1 à 4
+    [-3.05, -1.9, 0.35, 0.7], [-2.55, -5.6, 0.45, 0.3], [-3.1, 4.65, 0.3, 0.45], [-1.6, -5.5, 0.35, 0.325], // table, meubles bas 1-2, photocopieur
+    [2.5, 2.6, 0.3, 0.28], [-2.5, 0.3, 0.3, 0.28], [2.5, -2.6, 0.3, 0.28],   // fauteuils 1 à 3
+  ]);
 
   // ---- Composants ----
 
@@ -366,7 +384,7 @@
       const bx = this.data.bounds.x - 0.6, bz = this.data.bounds.y - 0.6;
       let cx = Math.max(-bx, Math.min(bx, this.p.x));
       let cz = Math.max(-bz, Math.min(bz, this.p.z));
-      const RW = { "hall-a": window.HallA, "hall-b": window.HallB, "salle-info": window.SalleInfo }[this.el.sceneEl.dataset.room];
+      const RW = { "hall-a": window.HallA, "hall-b": window.HallB, "salle-info": window.SalleInfo, secretariat: window.Secretariat }[this.el.sceneEl.dataset.room];
       if (RW) { // murs, arbres, escaliers
         const next = this.last ? RW.collide(this.last, { x: cx, z: cz }) : { x: cx, z: cz, y: 0 };
         ({ x: cx, z: cz } = next);
@@ -507,6 +525,7 @@
     if (room.id === "ax12") return ax12StructureHTML();
     if (room.id === "bx30") return bx30StructureHTML();
     if (room.id === "salle-info") return infoStructureHTML();
+    if (room.id === "secretariat") return secretariatStructureHTML();
     let s = "";
     s += `<a-plane id="floor" rotation="-90 0 0" width="${W}" height="${D}" color="${room.floor}"></a-plane>`;
     s += `<a-plane rotation="90 0 0" position="0 ${H} 0" width="${W}" height="${D}" color="#f7f7f5"></a-plane>`;
@@ -539,8 +558,9 @@
   }
 
   const REAL = ["hall-a", "hall-b", "ax12", "bx30"]; // salles dont les portes suivent le plan (ouvertures larges)
+  const GLB_ROOMS = ["salle-info", "secretariat"]; // salles modélisées en GLB (porte = zone cliquable invisible + plaque)
   function doorsHTML() {
-    if (room.id === "salle-info") return room.doors.map(infoDoorHTML).join("");
+    if (GLB_ROOMS.includes(room.id)) return room.doors.map(infoDoorHTML).join("");
     if (REAL.includes(room.id)) return room.doors.map(hallADoorHTML).join("");
     return room.doors
       .map((d) => {
@@ -590,13 +610,16 @@
   }
   // Porte vers le hall B : le vantail est dans le modèle 3D (porte double du mur sud), on ajoute seulement
   // une zone cliquable invisible par-dessus et la plaque de nom au-dessus du cadre.
+  function secretariatStructureHTML() {
+    return `<a-entity gltf-model="/assets/salle-secretariat.glb"></a-entity>`;
+  }
   function infoDoorHTML(d) {
-    const target = byId()[d.to], w = d.width || 1.8, plate = 1.7;
+    const target = byId()[d.to], w = d.width || 1.8, [px, py, pw, ph] = d.plate || [0, 1.35, 1.7, 0.54]; // plaque : [x local, y, largeur, hauteur]
     return `
       <a-entity class="door" data-to="${d.to}" position="${d.position.join(" ")}" rotation="0 ${d.rotation} 0">
         <a-box class="clickable slab" position="0 -0.25 0.05" width="${w}" height="2.3" depth="0.2" material="opacity: 0; transparent: true; depthWrite: false"></a-box>
-        ${B(0, 1.35, 0, plate, 0.54, 0.04, "#1d3b63")}
-        <a-entity class="door-label" position="0 1.35 0.03" ${ut(doorLabel(target), { width: plate - 0.08, size: 0.095, color: "#ffffff" })}></a-entity>
+        ${B(px, py, 0, pw, ph, 0.04, "#1d3b63")}
+        <a-entity class="door-label" position="${px} ${py} 0.03" ${ut(doorLabel(target), { width: pw - 0.08, size: Math.min(0.095, ph * 0.2), color: "#ffffff" })}></a-entity>
       </a-entity>`;
   }
 
@@ -757,11 +780,7 @@
       T("Bâtiment Pelvoux · Hall B", { width: 4, size: 0.26, color: "#fff" }, 0, 3.3, -0.04, 180));
     // monte-charge (gros cube vert) : plaque « MC » sur la face sud
     s += G(X(287), 0, Z(630) + 0.1, 0, B(0, 2.75, 0, 1.6, 0.4, 0.04, "#1d3b63") + T("MC · Monte-charge", { width: 1.5, size: 0.17, color: "#fff" }, 0, 2.75, 0.03, 0));
-    // secrétariat pédagogique (grande salle du nord, face à la porte)
-    s += G(X(300), 0, Z(168), 0,
-      B(0, 0.55, 0, 4, 1.1, 0.6, "#7b5a3a") + B(0, 1.12, 0.02, 4.2, 0.05, 0.8, "#e9e3d6") +
-      B(0, 0.74, -0.9, 3.6, 0.04, 0.6, "#c19a6b") + monitor(-0.8, 1.02, -0.95) + monitor(0.8, 1.02, -0.95) + chair(0, -1.35, "#3a3a3a", -1));
-    s += G(X(303), 0, Z(193) - 0.2, 0, B(0, 3.0, 0, 3.4, 0.5, 0.04, "#1d3b63") + T("Secrétariat pédagogique", { width: 3.2, size: 0.22, color: "#fff" }, 0, 3.0, -0.03, 180) + T("Secrétariat pédagogique", { width: 3.2, size: 0.22, color: "#fff" }, 0, 3.0, 0.03));
+    // le secrétariat pédagogique est désormais une salle à part (secretariat.glb), atteinte par la porte du mur nord
     // salle informatique : enseigne, ligne jaune, lecteur de badge du digicode
     s += G(X(190.5), 0, Z(716) - 0.3, 180, B(0, 3.2, 0, 3.6, 0.5, 0.04, "#1d3b63") + T("Salle informatique libre", { width: 3.4, size: 0.24, color: "#fff" }, 0, 3.2, 0.03));
     s += `<a-plane position="${X(190.5)} 0.012 ${Z(695)}" rotation="-90 0 0" width="0.2" height="3.2" material="color: #f2c14e; shader: flat"></a-plane>`;
@@ -840,7 +859,8 @@
   // ---- Écran Hyperplanning (secrétariat, mardi) ----
   function hyperHTML() {
     const c = sc.hyper, [x, y, z] = c.pos;
-    return G(x, y, z, c.rot || 0,
+    const Gk = (px, py, pz, rot, k, inner) => `<a-entity position="${px} ${py} ${pz}" rotation="0 ${rot} 0" scale="${k} ${k} ${k}">${inner}</a-entity>`;
+    return Gk(x, y, z, c.rot || 0, c.scale || 1,
       B(0, 1.95, 0, 3.15, 1.82, 0.08, "#15171b") +
       `<a-video id="hyper-screen" class="clickable" src="#hyper" width="3" height="1.6875" position="0 1.95 0.05"></a-video>` +
       `<a-entity id="hyper-status" position="0 1.0 0.05" ${ut("", { width: 3.2, size: 0.1, color: "#223" })}></a-entity>` +
@@ -893,10 +913,12 @@
     </a-entity>`;
 
   // ---- Chargement d'un GLB : mis à la bonne taille, pieds au sol ----
-  function fitModel(modelEl, path, height, onFit) {
+  // scale > 0 : échelle imposée (pour un GLB Mixamo dont la boîte englobante est trompeuse, ex. le secrétaire assis)
+  function fitModel(modelEl, path, height, onFit, scale) {
     modelEl.addEventListener("model-loaded", () => {
       const obj = modelEl.getObject3D("mesh");
       if (!obj) return;
+      if (scale > 0) { modelEl.object3D.scale.set(scale, scale, scale); if (onFit) onFit(); return; }
       obj.updateWorldMatrix(true, true);
       const box = new THREE.Box3().setFromObject(obj);
       const hgt = box.max.y - box.min.y;
@@ -1034,7 +1056,7 @@
       <a-entity id="me"
         player-info="name: ${name.replace(/[";:]/g, "")}; color: ${color}"
         ${solo ? "" : 'networked="template: #avatar-template; attachTemplateToLocal: false"'}
-        follow-camera="bounds: ${room.id === "salle-info" ? hw + 0.3 : hw} ${room.id === "salle-info" ? hd + 0.3 : hd}"></a-entity>
+        follow-camera="bounds: ${GLB_ROOMS.includes(room.id) ? hw + 0.3 : hw} ${GLB_ROOMS.includes(room.id) ? hd + 0.3 : hd}"></a-entity>
     </a-scene>`
   );
 
@@ -1069,7 +1091,7 @@
         const fb = e.querySelector(".amb-fallback");
         if (fb) fb.remove();
         fitHit(e, m, hit);
-      });
+      }, a.scale);
   });
 
   // Sol carrelé (texture générée)

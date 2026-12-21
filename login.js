@@ -2,7 +2,7 @@
 (function () {
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const loadGame = () =>
-    ["/hall-a.js", "/hall-b.js", "/avatar.js", "/app.js", "/suivi.js"].forEach((src) => {
+    ["/hall-a.js", "/hall-b.js", "/hall-b-etage.js", "/avatar.js", "/app.js", "/suivi.js"].forEach((src) => {
       const s = document.createElement("script");
       s.src = src; s.async = false; // exécution dans l'ordre
       document.body.appendChild(s);
